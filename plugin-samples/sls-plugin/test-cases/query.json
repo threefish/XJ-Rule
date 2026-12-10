@@ -1,0 +1,77 @@
+[
+  {
+    "name": "列出当前账号可见的 Project",
+    "input": {
+      "action": "projects",
+      "limit": 20
+    }
+  },
+  {
+    "name": "列出指定 Project 下的 Logstore",
+    "input": {
+      "action": "logstores",
+      "project": "your-project",
+      "limit": 50
+    }
+  },
+  {
+    "name": "查询最近 15 分钟错误日志",
+    "input": {
+      "action": "search",
+      "project": "your-project",
+      "logstore": "your-logstore",
+      "query": "level: ERROR",
+      "from": "15m",
+      "limit": 50,
+      "reverse": true
+    }
+  },
+  {
+    "name": "SQL 统计最近 1 小时各状态码数量",
+    "input": {
+      "action": "search",
+      "project": "your-project",
+      "logstore": "your-logstore",
+      "query": "* | SELECT status, count(*) AS pv GROUP BY status ORDER BY pv DESC LIMIT 20",
+      "from": "1h",
+      "limit": 20
+    }
+  },
+  {
+    "name": "查看最近 1 小时日志时间分布",
+    "input": {
+      "action": "histogram",
+      "project": "your-project",
+      "logstore": "your-logstore",
+      "query": "*",
+      "from": "1h"
+    }
+  },
+  {
+    "name": "列出控制台保存的查询",
+    "input": {
+      "action": "saved_searches",
+      "project": "your-project",
+      "limit": 50
+    }
+  },
+  {
+    "name": "执行保存的查询",
+    "input": {
+      "action": "run_saved_search",
+      "project": "your-project",
+      "name": "错误日志",
+      "from": "1h",
+      "limit": 50
+    }
+  },
+  {
+    "name": "分页读取 search 落盘的日志",
+    "input": {
+      "action": "log_page",
+      "logId": "00000000000000000000000000000000",
+      "startLine": 1,
+      "lineCount": 100
+    }
+  }
+]

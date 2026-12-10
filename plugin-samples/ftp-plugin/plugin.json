@@ -1,0 +1,131 @@
+{
+  "name": "ftp",
+  "displayName": "FTP / FTPS 文件服务",
+  "version": "1.1.0",
+  "author": "黄川",
+  "description": "FTP/FTPS 多实例插件：浏览目录（支持分页）、查看元数据、分段读取文本、下载任意文件（写入插件产出目录并自动登记为会话附件）、上传文本、创建目录、重命名/移动（支持批量与 dryRun 预览）、删除文件。支持显式 FTPS（AUTH TLS）与隐式 FTPS（990），被动模式。默认只读，写入必须在实例上开启 allowWrite 并在调用时传 confirm=true。",
+  "tools": ["file"],
+  "config": {
+    "title": "FTP 配置",
+    "description": "每个 FTP 服务器一行。密码加密保存且不回显，留空表示保持原值；修改实例名称不会丢失已保存的密码。",
+    "properties": {
+      "instances": {
+        "type": "array",
+        "title": "FTP 服务器",
+        "itemKey": "name",
+        "maxItems": 10,
+        "items": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "名称",
+              "placeholder": "prod-ftp",
+              "description": "工具参数 instance 使用；字母、数字、_、-，1-32 位"
+            },
+            "host": {
+              "type": "string",
+              "title": "主机",
+              "span": 2,
+              "placeholder": "ftp.example.com 或 10.0.0.8",
+              "description": "只填主机名或 IP，不要带 ftp://、路径或端口；端口填在右侧 port 列"
+            },
+            "port": {
+              "type": "integer",
+              "title": "端口",
+              "default": 21,
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "显式 FTPS 通常 21，隐式 FTPS 通常 990"
+            },
+            "security": {
+              "type": "string",
+              "title": "加密方式",
+              "enum": ["none", "explicit", "implicit"],
+              "default": "none",
+              "description": "none 为明文 FTP；explicit 为 AUTH TLS（21 端口）；implicit 为隐式 FTPS（990 端口）。none 会明文传输密码，公网建议使用 FTPS"
+            },
+            "username": {
+              "type": "string",
+              "title": "用户名",
+              "description": "留空为匿名登录（anonymous）"
+            },
+            "password": {
+              "type": "string",
+              "title": "密码",
+              "span": 2,
+              "secret": true,
+              "description": "只保存在插件配置中，绝不会出现在工具参数或日志里"
+            },
+            "basePath": {
+              "type": "string",
+              "title": "默认目录",
+              "description": "可选。相对于登录根目录（/），如 /data/reports；工具里的 path 相对于该目录"
+            },
+            "charset": {
+              "type": "string",
+              "title": "文件名编码",
+              "default": "UTF-8",
+              "description": "控制通道与文件名编码；老旧中文服务器若出现乱码可改为 GBK"
+            },
+            "allowWrite": {
+              "type": "boolean",
+              "title": "允许写入",
+              "default": false,
+              "description": "关闭时 put / mkdir / move / delete 不会发出任何请求"
+            },
+            "insecureSkipTlsVerify": {
+              "type": "boolean",
+              "title": "跳过 TLS 校验",
+              "default": false,
+              "description": "仅自签名证书的内网 FTPS 开启；开启后无法防御中间人攻击，请优先导入正确证书"
+            }
+          },
+          "required": ["name", "host"]
+        }
+      },
+      "defaultInstance": {
+        "type": "string",
+        "title": "默认实例",
+        "description": "可选。工具调用未指定 instance 时使用，必须与服务器表格中的名称一致；只有一个实例时可留空"
+      },
+      "requestTimeoutSeconds": {
+        "type": "integer",
+        "title": "单次命令超时（秒）",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 30
+      },
+      "maxGetBytes": {
+        "type": "integer",
+        "title": "文本单次读取上限（字节）",
+        "default": 65536,
+        "minimum": 1024,
+        "maximum": 1048576,
+        "description": "get 返回文本内容的最大字节数；超出时给 nextOffset 供分段读取"
+      },
+      "maxPutBytes": {
+        "type": "integer",
+        "title": "上传文本上限（字节）",
+        "default": 262144,
+        "minimum": 1024,
+        "maximum": 2097152,
+        "description": "put 的 content 按 UTF-8 编码后的字节上限"
+      },
+      "maxDownloadBytes": {
+        "type": "integer",
+        "title": "下载文件上限（字节）",
+        "default": 52428800,
+        "minimum": 1024,
+        "maximum": 52428800,
+        "description": "二进制下载与 attach=true 的文本转为附件时的单文件上限；平台附件上限同为 50MB"
+      },
+      "debug": {
+        "type": "boolean",
+        "title": "调试日志",
+        "default": false,
+        "description": "输出 FTP 命令与应答码；密码会被打码"
+      }
+    },
+    "required": ["instances"]
+  }
+}

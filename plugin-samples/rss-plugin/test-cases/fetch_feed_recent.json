@@ -1,0 +1,10 @@
+{
+  "name": "只看最近 24 小时",
+  "description": "按时间窗口过滤，验证发布时间解析",
+  "tool": "fetch_feed",
+  "args": {
+    "url": "https://www.36kr.com/feed",
+    "limit": 10,
+    "since_hours": 24
+  }
+}

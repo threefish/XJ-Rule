@@ -28,6 +28,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -274,6 +275,8 @@ public class ExcelUtils {
     private static Workbook createWorkbook(FileInputStream fis, String filePath) throws IOException {
         String lowerCasePath = filePath.toLowerCase();
         if (lowerCasePath.endsWith(".xlsx")) {
+            // 读取/追加写入都要先打开旧文件，先验压缩炸弹
+            OoxmlPackageGuard.assertSafe(Path.of(filePath));
             return new XSSFWorkbook(fis);
         } else if (lowerCasePath.endsWith(".xls")) {
             return new HSSFWorkbook(fis);

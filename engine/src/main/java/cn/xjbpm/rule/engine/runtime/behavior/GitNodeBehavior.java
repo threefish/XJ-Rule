@@ -16,7 +16,10 @@
 
 package cn.xjbpm.rule.engine.runtime.behavior;
 
+import cn.xjbpm.rule.common.utils.LogMaskUtils;
+import cn.xjbpm.rule.common.utils.PathSafety;
 import cn.xjbpm.rule.common.utils.StringUtils;
+import cn.xjbpm.rule.common.utils.http.SsrfValidator;
 import cn.xjbpm.rule.custom.CredentialsManager;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
@@ -25,6 +28,7 @@ import cn.xjbpm.rule.engine.definition.model.nodes.GitNode.OperationType;
 import cn.xjbpm.rule.engine.runtime.behavior.model.FileModel;
 import cn.xjbpm.rule.engine.runtime.model.FlowContext;
 import cn.xjbpm.rule.engine.runtime.model.credentials.GitCredential;
+import cn.xjbpm.rule.properties.RuleProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.eclipse.jgit.api.CloneCommand;
@@ -61,7 +65,8 @@ public class GitNodeBehavior implements NodeBehavior {
     @Override
     public void execution(FlowContext context) throws Exception {
         GitCredential credential = resolveCredential(context);
-        GitExecutionContext execContext = resolveExpressions(context);
+        RuleProperties ruleProperties = context.getEngineServices().getRuleProperties();
+        GitExecutionContext execContext = resolveExpressions(context, ruleProperties.getAttachmentPath());
 
         log.info("执行Git节点: {}", node.getName());
 
@@ -98,14 +103,23 @@ public class GitNodeBehavior implements NodeBehavior {
     /**
      * 解析表达式
      */
-    private GitExecutionContext resolveExpressions(FlowContext context) {
+    private GitExecutionContext resolveExpressions(FlowContext context, String workspaceRoot) {
         Map<String, Object> variable = context.getVariable();
+        String localPath = evaluateString(node.getLocalPath(), variable);
         return GitExecutionContext.builder()
                 .operationType(node.getOperationType())
                 .repoUrl(evaluateString(node.getRepoUrl(), variable))
-                .localPath(evaluateString(node.getLocalPath(), variable))
+                .localPath(resolveLocalPath(workspaceRoot, localPath))
                 .branch(evaluateString(node.getBranch(), variable))
                 .build();
+    }
+
+    /**
+     * Git 工作目录只能位于附件根目录内；绝对路径、盘符、.. 与符号链接逃逸都会被拒绝。
+     */
+    private String resolveLocalPath(String workspaceRoot, String localPath) {
+        Assert.hasText(localPath, "Git 本地路径不能为空");
+        return PathSafety.resolveForWriteWithin(workspaceRoot, localPath.trim()).toString();
     }
 
     /**
@@ -137,9 +151,10 @@ public class GitNodeBehavior implements NodeBehavior {
      */
     private void executeClone(GitCredential credential, GitExecutionContext ctx, Map<String, Object> result) throws Exception {
         File localDir = new File(ctx.localPath);
-        log.info("Git clone: {} -> {} (branch: {})", ctx.repoUrl, ctx.localPath, ctx.branch);
+        log.info("Git clone: {} -> {} (branch: {})", LogMaskUtils.maskUrl(ctx.repoUrl), ctx.localPath, ctx.branch);
 
         Assert.hasText(ctx.repoUrl, "仓库地址不能为空");
+        SsrfValidator.validateRemote(ctx.repoUrl);
 
         CloneCommand cloneCommand = Git.cloneRepository()
                 .setURI(ctx.repoUrl)

@@ -1,0 +1,15 @@
+[
+  {
+    "name": "基础回显",
+    "input": {
+      "message": "hello plugin"
+    }
+  },
+  {
+    "name": "转大写",
+    "input": {
+      "message": "hello plugin",
+      "uppercase": true
+    }
+  }
+]

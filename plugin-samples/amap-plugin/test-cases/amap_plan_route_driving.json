@@ -1,0 +1,10 @@
+{
+  "name": "驾车国贸到首都机场",
+  "description": "驾车路径规划，返回距离与耗时",
+  "tool": "amap_plan_route",
+  "args": {
+    "mode": "driving",
+    "origin": "116.481488,39.990464",
+    "destination": "116.597416,40.074837"
+  }
+}

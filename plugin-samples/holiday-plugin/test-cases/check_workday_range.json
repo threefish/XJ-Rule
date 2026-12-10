@@ -1,0 +1,9 @@
+{
+  "name": "国庆假期一周",
+  "description": "跨假期与补班的连续 8 天",
+  "tool": "check_workday",
+  "args": {
+    "date": "2026-09-28",
+    "days": 8
+  }
+}

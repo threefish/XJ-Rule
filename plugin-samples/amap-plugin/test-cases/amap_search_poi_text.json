@@ -1,0 +1,10 @@
+{
+  "name": "城市内搜索咖啡馆",
+  "description": "不传坐标，按城市关键字搜索",
+  "tool": "amap_search_poi",
+  "args": {
+    "keywords": "咖啡馆",
+    "city": "北京",
+    "page_size": 5
+  }
+}

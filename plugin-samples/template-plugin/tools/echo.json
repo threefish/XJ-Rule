@@ -1,0 +1,17 @@
+{
+  "name": "echo",
+  "className": "cn.xjbpm.rule.plugin.template.EchoTool",
+  "description": "回显消息并返回长度与时间戳，用于验证插件上传、编译和参数传递；不需要任何配置。",
+  "properties": {
+    "message": {
+      "type": "string",
+      "description": "要回显的文本"
+    },
+    "uppercase": {
+      "type": "boolean",
+      "description": "是否把回显内容转为大写，默认 false",
+      "default": false
+    }
+  },
+  "required": ["message"]
+}

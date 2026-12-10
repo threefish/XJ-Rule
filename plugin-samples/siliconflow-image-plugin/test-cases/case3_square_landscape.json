@@ -1,0 +1,9 @@
+{
+  "name": "方形风景 - guidance_scale 生效",
+  "args": {
+    "prompt": "秋天的山谷湖泊，金黄落叶松倒影，广角风光摄影，晨光",
+    "image_size": "1024x1024",
+    "guidance_scale": 7.5,
+    "num_inference_steps": 25
+  }
+}

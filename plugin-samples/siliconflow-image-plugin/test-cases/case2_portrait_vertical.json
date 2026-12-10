@@ -1,0 +1,10 @@
+{
+  "name": "竖版人像 - 720x1280 + 负向提示词 + 固定 seed",
+  "args": {
+    "prompt": "一位穿红色旗袍的东方女性半身像，柔和棚拍灯光，胶片质感，竖版构图",
+    "image_size": "720x1280",
+    "negative_prompt": "low quality, blurry, watermark, extra fingers",
+    "num_inference_steps": 30,
+    "seed": 20261021
+  }
+}

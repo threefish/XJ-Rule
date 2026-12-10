@@ -1,0 +1,12 @@
+{
+  "name": "搜索编辑精选图片",
+  "description": "只搜索获得编辑精选奖项的高质量图片",
+  "tool": "search_images",
+  "args": {
+    "query": "city skyline",
+    "editors_choice": true,
+    "safesearch": true,
+    "order": "popular",
+    "per_page": 8
+  }
+}

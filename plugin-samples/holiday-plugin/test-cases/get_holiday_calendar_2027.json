@@ -1,0 +1,8 @@
+{
+  "name": "未发布年份",
+  "description": "2027 年安排通常在上一年 11 月才公布，应返回 published=false",
+  "tool": "get_holiday_calendar",
+  "args": {
+    "year": 2027
+  }
+}

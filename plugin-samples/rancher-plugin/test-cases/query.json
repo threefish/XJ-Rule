@@ -1,0 +1,25 @@
+[
+  {
+    "name": "项目列表",
+    "input": {
+      "action": "projects",
+      "limit": 20
+    }
+  },
+  {
+    "name": "按关键字找 Pod",
+    "input": {
+      "action": "pods",
+      "keyword": "gateway",
+      "limit": 10
+    }
+  },
+  {
+    "name": "按关键字找工作负载",
+    "input": {
+      "action": "workloads",
+      "keyword": "gateway",
+      "limit": 10
+    }
+  }
+]

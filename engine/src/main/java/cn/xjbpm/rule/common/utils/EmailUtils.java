@@ -16,15 +16,18 @@
 package cn.xjbpm.rule.common.utils;
 
 import cn.xjbpm.rule.engine.runtime.model.credentials.EmailCredential;
+import jakarta.activation.DataHandler;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
-import java.nio.file.Paths;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -81,6 +84,43 @@ public class EmailUtils {
         Transport.send(message);
 
         String messageInfo = String.format("邮件发送成功: 收件人=%s, 主题=%s", to, subject);
+        log.info(messageInfo);
+        return messageInfo;
+    }
+
+    /**
+     * 发送邮件（内存附件）：附件名与 MIME 由调用方指定，避免磁盘存储名进入收件箱
+     *
+     * @param attachments 内存附件列表（可为空）
+     */
+    public static String send(EmailCredential credential, String to, String cc, String bcc,
+                              String subject, String content, String contentType,
+                              List<EmailAttachment> attachments, boolean useSSL, String replyTo) throws Exception {
+        Properties props = buildProperties(credential, useSSL);
+
+        Session session = Session.getInstance(props, new Authenticator() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(credential.getUsername(), credential.getPassword());
+            }
+        });
+
+        MimeMessage message = new MimeMessage(session);
+        setFrom(message, credential);
+        setRecipients(message, to, cc, bcc);
+        setReplyTo(message, replyTo, credential);
+        message.setSubject(subject, "UTF-8");
+
+        if (attachments != null && !attachments.isEmpty()) {
+            setMultipartContentWithBytes(message, content, contentType, attachments);
+        } else {
+            setSimpleContent(message, content, contentType);
+        }
+
+        Transport.send(message);
+
+        String messageInfo = String.format("邮件发送成功: 收件人=%s, 主题=%s, 附件=%d 个",
+                to, subject, attachments == null ? 0 : attachments.size());
         log.info(messageInfo);
         return messageInfo;
     }
@@ -170,16 +210,49 @@ public class EmailUtils {
         for (String path : attachmentPaths) {
             String trimmedPath = path.trim();
             if (StringUtils.isNotBlank(trimmedPath)) {
-                File file = Paths.get(baseAttachmentPath, trimmedPath).toFile();
-                if (file.exists()) {
+                // 附件路径来自表达式，必须限制在附件根目录内；符号链接也会被解析后再次校验
+                Path resolved = PathSafety.resolveExistingWithin(baseAttachmentPath, trimmedPath);
+                File file = resolved.toFile();
+                if (Files.isRegularFile(resolved)) {
                     MimeBodyPart attachmentPart = new MimeBodyPart();
                     attachmentPart.attachFile(file);
                     multipart.addBodyPart(attachmentPart);
                     log.debug("添加附件: {}", trimmedPath);
                 } else {
-                    log.warn("附件文件不存在: {}", trimmedPath);
+                    log.warn("附件文件不存在或不是普通文件: {}", trimmedPath);
                 }
             }
+        }
+
+        message.setContent(multipart);
+    }
+
+    /**
+     * 设置复合内容（内存附件）
+     */
+    private static void setMultipartContentWithBytes(MimeMessage message, String content, String contentType,
+                                                     List<EmailAttachment> attachments) throws Exception {
+        Multipart multipart = new MimeMultipart();
+
+        MimeBodyPart textPart = new MimeBodyPart();
+        if ("HTML".equalsIgnoreCase(contentType)) {
+            textPart.setContent(content, "text/html; charset=UTF-8");
+        } else {
+            textPart.setText(content, "UTF-8");
+        }
+        multipart.addBodyPart(textPart);
+
+        for (EmailAttachment attachment : attachments) {
+            if (attachment == null || attachment.content() == null) {
+                continue;
+            }
+            MimeBodyPart attachmentPart = new MimeBodyPart();
+            attachmentPart.setDataHandler(new DataHandler(
+                    new ByteArrayDataSource(attachment.content(), attachment.mimeType())));
+            attachmentPart.setFileName(attachment.fileName());
+            attachmentPart.setDisposition(Part.ATTACHMENT);
+            multipart.addBodyPart(attachmentPart);
+            log.debug("添加内存附件: {}, {} bytes", attachment.fileName(), attachment.content().length);
         }
 
         message.setContent(multipart);

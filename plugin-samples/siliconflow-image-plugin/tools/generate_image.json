@@ -1,0 +1,35 @@
+{
+  "name": "generate_image",
+  "className": "cn.xjbpm.rule.plugin.siliconflow.GenerateImageTool",
+  "description": "文生图：根据文字描述生成图片，返回图片 URL。固定使用硅基流动（SiliconFlow）免费模型 Kwai-Kolors/Kolors，端到端约 4 秒。适合用户要求画图、生成配图、创作海报/插画等场景。",
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "description": "图片描述，中英文皆可。描述越具体（主体、风格、光线、构图、材质）效果越好"
+    },
+    "negative_prompt": {
+      "type": "string",
+      "description": "负向提示词，描述希望避免的内容，如 low quality, blurry, watermark"
+    },
+    "image_size": {
+      "type": "string",
+      "description": "图片尺寸，格式 宽x高，必须是以下之一：1024x1024（方形）、960x1280、768x1024、720x1440、720x1280（后四者竖版）。不传则由模型使用默认尺寸"
+    },
+    "num_inference_steps": {
+      "type": "integer",
+      "description": "推理步数，1-100，默认 20。步数越大细节越好、耗时越长",
+      "default": 20
+    },
+    "guidance_scale": {
+      "type": "number",
+      "description": "提示词引导强度，最大 20，默认 7.5。值越大越贴合 prompt，过高易失真",
+      "default": 7.5
+    },
+    "seed": {
+      "type": "integer",
+      "description": "随机种子，范围 -1 到 9999999999。固定同一个 seed 配合相同 prompt 可复现结果，-1 表示随机",
+      "default": -1
+    }
+  },
+  "required": ["prompt"]
+}

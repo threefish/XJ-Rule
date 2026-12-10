@@ -1,0 +1,11 @@
+{
+  "name": "公交国贸到首都机场",
+  "description": "公交/地铁换乘方案，需要 city",
+  "tool": "amap_plan_route",
+  "args": {
+    "mode": "transit",
+    "city": "北京",
+    "origin": "116.481488,39.990464",
+    "destination": "116.597416,40.074837"
+  }
+}

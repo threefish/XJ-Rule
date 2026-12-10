@@ -1,0 +1,26 @@
+{
+  "name": "fetch_feed",
+  "className": "cn.xjbpm.rule.plugin.rss.FetchFeedTool",
+  "description": "读取 RSS 2.0 / Atom / RSS 1.0 (RDF) 订阅源，返回订阅源元信息和最新条目列表（标题、链接、发布时间、作者、分类、摘要）。适合跟踪博客、新闻站、周刊、GitHub Release 等持续更新的内容；配合定时触发即可做「有新内容就处理/推送」。只读，不会修改订阅源。",
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "订阅源地址（必填），必须以 http:// 或 https:// 开头，通常是 .xml、/feed、/rss 结尾的地址"
+    },
+    "limit": {
+      "type": "integer",
+      "description": "返回的条目数量，1-50，默认 10（按订阅源原始顺序，通常是最新在前）",
+      "default": 10
+    },
+    "since_hours": {
+      "type": "integer",
+      "description": "只返回最近 N 小时内发布的条目，1-720。不传则返回全部（受 limit 限制）。发布时间无法解析的条目会被保留"
+    },
+    "include_content": {
+      "type": "boolean",
+      "description": "是否额外返回条目正文（HTML 转纯文本，最多 4000 字），默认 false 只返回摘要",
+      "default": false
+    }
+  },
+  "required": ["url"]
+}

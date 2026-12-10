@@ -1,0 +1,8 @@
+{
+  "name": "weather",
+  "displayName": "天气查询（Open-Meteo）",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "免密钥天气插件：城市定位、实时天气、未来 16 天预报，可选空气质量。数据来自 Open-Meteo。",
+  "tools": ["get_weather"]
+}

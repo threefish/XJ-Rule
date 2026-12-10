@@ -1,0 +1,12 @@
+{
+  "name": "get_holiday_calendar",
+  "className": "cn.xjbpm.rule.plugin.holiday.GetHolidayCalendarTool",
+  "description": "按年查询中国的放假安排：每个节日的起止日期、放假天数、调休补班日，以及距离今天最近的下一个假期。适合做排期、值班表、活动时间规划和「假期还有几天」类问题。",
+  "properties": {
+    "year": {
+      "type": "integer",
+      "description": "年份，2007-2100，默认当前年份（北京时间）"
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "月度销量柱状图",
+    "input": {
+      "type": "bar",
+      "title": "2026 年月度销量",
+      "labels": ["一月", "二月", "三月", "四月"],
+      "datasets": [
+        {
+          "label": "销量（件）",
+          "data": [120, 190, 150, 240],
+          "backgroundColor": "#4e79a7"
+        }
+      ],
+      "y_title": "件"
+    }
+  },
+  {
+    "name": "收入与成本折线图",
+    "input": {
+      "type": "line",
+      "title": "收入与成本趋势",
+      "labels": ["Q1", "Q2", "Q3", "Q4"],
+      "datasets": [
+        {"label": "收入", "data": [100, 140, 180, 220], "borderColor": "#2f9e44", "fill": false},
+        {"label": "成本", "data": [80, 100, 120, 150], "borderColor": "#e03131", "fill": false}
+      ]
+    }
+  },
+  {
+    "name": "渠道占比环形图",
+    "input": {
+      "type": "doughnut",
+      "title": "各渠道占比",
+      "labels": ["官网", "电商", "线下", "其他"],
+      "datasets": [
+        {"data": [45, 30, 15, 10], "backgroundColor": ["#4e79a7", "#f28e2b", "#59a14f", "#bab0ac"]}
+      ],
+      "width": 600,
+      "height": 400
+    }
+  }
+]

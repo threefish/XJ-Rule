@@ -1,0 +1,146 @@
+[
+  {
+    "name": "列出账号下所有 Bucket",
+    "input": {
+      "action": "buckets",
+      "limit": 100
+    }
+  },
+  {
+    "name": "按名称过滤 Bucket",
+    "input": {
+      "action": "buckets",
+      "keyword": "logs"
+    }
+  },
+  {
+    "name": "列出 Bucket 根目录（按 / 聚合）",
+    "input": {
+      "action": "objects",
+      "bucket": "your-bucket",
+      "delimiter": "/",
+      "maxKeys": 200
+    }
+  },
+  {
+    "name": "列出指定前缀下全部对象（递归）",
+    "input": {
+      "action": "objects",
+      "bucket": "your-bucket",
+      "prefix": "logs/2026/10/",
+      "delimiter": "",
+      "maxKeys": 500
+    }
+  },
+  {
+    "name": "对象翻页（传上一次的 nextToken）",
+    "input": {
+      "action": "objects",
+      "bucket": "your-bucket",
+      "maxKeys": 100,
+      "continuationToken": "paste-nextToken-here"
+    }
+  },
+  {
+    "name": "查看对象元数据（大小、ETag、Content-Type、自定义元数据）",
+    "input": {
+      "action": "stat",
+      "bucket": "your-bucket",
+      "key": "logs/2026/10/20/app.log"
+    }
+  },
+  {
+    "name": "读取文本对象前 64KB",
+    "input": {
+      "action": "get",
+      "bucket": "your-bucket",
+      "key": "logs/2026/10/20/app.log"
+    }
+  },
+  {
+    "name": "继续读取文本对象（用上一次的 nextOffset）",
+    "input": {
+      "action": "get",
+      "bucket": "your-bucket",
+      "key": "logs/2026/10/20/app.log",
+      "offset": 65536,
+      "length": 65536
+    }
+  },
+  {
+    "name": "强制按文本读取未知扩展名对象",
+    "input": {
+      "action": "get",
+      "bucket": "your-bucket",
+      "key": "data/export.bin",
+      "asText": true
+    }
+  },
+  {
+    "name": "下载二进制文件（返回 fileUrl，平台自动登记为会话附件）",
+    "input": {
+      "action": "get",
+      "bucket": "your-bucket",
+      "key": "reports/2026-10.pdf"
+    }
+  },
+  {
+    "name": "生成临时下载地址（不发出请求）",
+    "input": {
+      "action": "presign",
+      "bucket": "your-bucket",
+      "key": "reports/2026-10.pdf",
+      "expiresSeconds": 600
+    }
+  },
+  {
+    "name": "上传文本对象（需 allowWrite=true 且 confirm=true）",
+    "input": {
+      "action": "put",
+      "bucket": "your-bucket",
+      "key": "notes/hello.txt",
+      "content": "hello from rule-engine\n",
+      "contentType": "text/plain; charset=utf-8",
+      "confirm": true
+    }
+  },
+  {
+    "name": "不覆盖写入（已存在则报错）",
+    "input": {
+      "action": "put",
+      "bucket": "your-bucket",
+      "key": "notes/hello.txt",
+      "content": "do not overwrite\n",
+      "ifAbsent": true,
+      "confirm": true
+    }
+  },
+  {
+    "name": "复制对象（同 Bucket）",
+    "input": {
+      "action": "copy",
+      "bucket": "your-bucket",
+      "key": "notes/hello.txt",
+      "destKey": "notes/hello-copy.txt",
+      "confirm": true
+    }
+  },
+  {
+    "name": "删除前预览（dryRun 不发出任何请求）",
+    "input": {
+      "action": "delete",
+      "bucket": "your-bucket",
+      "keys": ["notes/hello.txt", "notes/hello-copy.txt"],
+      "dryRun": true
+    }
+  },
+  {
+    "name": "确认删除",
+    "input": {
+      "action": "delete",
+      "bucket": "your-bucket",
+      "keys": ["notes/hello.txt", "notes/hello-copy.txt"],
+      "confirm": true
+    }
+  }
+]

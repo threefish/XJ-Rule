@@ -1,0 +1,9 @@
+{
+  "name": "搜索自然风光图片",
+  "description": "搜索自然风景相关的图片，使用基本参数",
+  "tool": "search_images",
+  "args": {
+    "query": "nature landscape",
+    "per_page": 5
+  }
+}

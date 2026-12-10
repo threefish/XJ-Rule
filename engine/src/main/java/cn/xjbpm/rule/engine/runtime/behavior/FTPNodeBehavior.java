@@ -17,6 +17,7 @@
 package cn.xjbpm.rule.engine.runtime.behavior;
 
 import cn.xjbpm.rule.common.utils.FtpUtils;
+import cn.xjbpm.rule.common.utils.FilePathValidatorUtils;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
 import cn.xjbpm.rule.engine.definition.model.nodes.FTPNode;
@@ -133,7 +134,8 @@ public class FTPNodeBehavior implements NodeBehavior {
         Assert.hasText(execContext.remotePath, "远程文件路径不能为空");
 
         String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
-        Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId(), execContext.localPath);
+        String executionId = String.valueOf(context.getProcessInstance().getId());
+        Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId(), FilePathValidatorUtils.ensureRelative(execContext.localPath));
 
         return FtpUtils.download(ftpCredential, execContext.remotePath, filePath.toFile().getAbsolutePath(), node.isPassiveMode(), node.isBinaryMode(), node.isDirectory());
     }

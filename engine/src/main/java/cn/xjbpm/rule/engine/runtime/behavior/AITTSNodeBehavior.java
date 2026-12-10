@@ -89,7 +89,8 @@ public class AITTSNodeBehavior implements NodeBehavior {
         if (StringUtils.isNotBlank(base64Audio)) {
             byte[] pcmData = Base64.getDecoder().decode(base64Audio);
             String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
-            Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId(), System.currentTimeMillis() + ".wav");
+            String executionId = String.valueOf(context.getProcessInstance().getId());
+            Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId(), System.currentTimeMillis() + ".wav");
             // 文件路径不存在时，先创建文件夹
             Files.createDirectories(filePath.getParent());
             Files.write(filePath, convertPcmToWav(pcmData));

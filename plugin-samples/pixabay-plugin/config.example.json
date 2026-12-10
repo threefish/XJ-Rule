@@ -1,0 +1,13 @@
+{
+  "title": "Pixabay 配置",
+  "properties": {
+    "apiKey": {
+      "type": "string",
+      "title": "API Key",
+      "secret": true,
+      "required": true,
+      "description": "Pixabay 控制台生成的 API Key"
+    }
+  },
+  "required": ["apiKey"]
+}

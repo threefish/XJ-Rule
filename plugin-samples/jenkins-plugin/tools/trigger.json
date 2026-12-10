@@ -1,0 +1,32 @@
+{
+  "name": "trigger",
+  "className": "cn.xjbpm.rule.plugin.jenkins.TriggerTool",
+  "description": "触发 Jenkins 构建（写操作）。必须先调用 plugin_jenkins_query action=job_detail 核对 Job 与参数，并向用户说明将要构建的 Job/分支/参数；只有用户在当前对话明确同意后才能传 confirm=true。目标实例必须在插件配置中开启 allowTrigger，否则不会发出任何请求。提交成功后返回 queueId；不要立即重复触发，用 plugin_jenkins_query action=queue 核对排队状态与构建号。密码、文件、凭据类参数不允许通过对话传入。",
+  "properties": {
+    "instance": {
+      "type": "string",
+      "description": "Jenkins 实例名称；只有一个实例时可省略"
+    },
+    "job": {
+      "type": "string",
+      "description": "Job 的 fullName，如 team/backend/app；不要传 URL"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "参数名"},
+          "value": {"type": "string", "description": "参数值，统一用字符串；布尔传 \"true\" / \"false\""}
+        },
+        "required": ["name", "value"]
+      },
+      "description": "构建参数；参数名必须来自 job_detail 返回的 parameters，choice 必须命中选项，Git Parameter 的分支/标签优先使用 job_detail 返回的 choices。省略时使用 Jenkins 端默认值"
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "必须为 true。表示已向用户展示 Job 与参数并取得明确同意；未确认时直接拒绝"
+    }
+  },
+  "required": ["job", "confirm"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "阮一峰 Atom 周刊",
+  "description": "读取 Atom 格式订阅源，包含正文",
+  "tool": "fetch_feed",
+  "args": {
+    "url": "https://www.ruanyifeng.com/blog/atom.xml",
+    "limit": 3,
+    "include_content": true
+  }
+}

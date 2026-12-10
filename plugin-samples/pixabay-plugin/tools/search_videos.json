@@ -1,0 +1,52 @@
+{
+  "name": "search_videos",
+  "className": "cn.xjbpm.rule.plugin.pixabay.SearchVideosTool",
+  "description": "Search royalty-free videos on Pixabay by keyword, with optional filters for type, category, size, and more.",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Search keyword (URL encoded, max 100 chars). If omitted, all videos are returned."
+    },
+    "lang": {
+      "type": "string",
+      "description": "Language code: cs,da,de,en,es,fr,id,it,hu,nl,no,pl,pt,ro,sk,fi,sv,tr,vi,th,bg,ru,el,ja,ko,zh. Default: en"
+    },
+    "video_type": {
+      "type": "string",
+      "description": "Filter by video type: all, film, animation. Default: all"
+    },
+    "category": {
+      "type": "string",
+      "description": "Filter by category: backgrounds,fashion,nature,science,education,feelings,health,people,religion,places,animals,industry,computer,food,sports,transportation,travel,buildings,business,music"
+    },
+    "min_width": {
+      "type": "integer",
+      "description": "Minimum video width in pixels. Default: 0"
+    },
+    "min_height": {
+      "type": "integer",
+      "description": "Minimum video height in pixels. Default: 0"
+    },
+    "editors_choice": {
+      "type": "boolean",
+      "description": "Only return Editor's Choice videos. Default: false"
+    },
+    "safesearch": {
+      "type": "boolean",
+      "description": "Only return videos suitable for all ages. Default: false"
+    },
+    "order": {
+      "type": "string",
+      "description": "Sort order: popular, latest. Default: popular"
+    },
+    "page": {
+      "type": "integer",
+      "description": "Page number for pagination. Default: 1"
+    },
+    "per_page": {
+      "type": "integer",
+      "description": "Number of results per page (3-200). Default: 20"
+    }
+  },
+  "required": ["query"]
+}

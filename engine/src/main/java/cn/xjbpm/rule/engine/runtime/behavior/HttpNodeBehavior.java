@@ -35,6 +35,7 @@ import cn.xjbpm.rule.engine.rule.enums.VariableType;
 import cn.xjbpm.rule.engine.rule.translate.RuleExpressionTranslate;
 import cn.xjbpm.rule.engine.runtime.model.FlowContext;
 import cn.xjbpm.rule.engine.runtime.model.credentials.HttpCredential;
+import cn.xjbpm.rule.engine.runtime.trace.TraceRedactor;
 import com.jayway.jsonpath.DocumentContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,6 +43,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author 黄川 huchuc@vip.qq.com
@@ -78,11 +80,15 @@ public class HttpNodeBehavior implements NodeBehavior {
         }
         CredentialsManager credentialsManager = context.getEngineServices().getCredentialsManager();
         HttpCredential httpCredentials = credentialsManager.getHttpCredential(node.getCredentialId());
+        Set<String> credentialQueryKeys = Set.of();
+        Set<String> credentialHeaderKeys = Set.of();
         if (httpCredentials.getQuerys() != null) {
             queryParams.putAll(httpCredentials.getQuerys());
+            credentialQueryKeys = httpCredentials.getQuerys().keySet();
         }
         if (httpCredentials.getHeaders() != null) {
             headers.putAll(httpCredentials.getHeaders());
+            credentialHeaderKeys = httpCredentials.getHeaders().keySet();
         }
         String body = node.getBody();
         if (node.getEnableBody()) {
@@ -94,7 +100,11 @@ public class HttpNodeBehavior implements NodeBehavior {
         }
         HttpCallResult httpCallResult = HttpCallUtil.execute(node.getMethod(), node.getUrl(), body, headers, queryParams, timeout);
         if (context.isDebugModel()) {
-            context.addTraceLog(node.getId(), "http call params:'{}' header:'{}' body:'{}' result:'{}'", JsonUtils.obj2Json(queryParams), JsonUtils.obj2Json(headers), body, JsonUtils.obj2Json(httpCallResult));
+            context.addTraceLog(node.getId(), "http call params:'{}' header:'{}' body:'{}' result:'{}'",
+                    JsonUtils.obj2Json(TraceRedactor.params(queryParams, credentialQueryKeys)),
+                    JsonUtils.obj2Json(TraceRedactor.header(headers, credentialHeaderKeys)),
+                    TraceRedactor.body(body),
+                    JsonUtils.obj2Json(httpCallResult));
         }
         if (log.isInfoEnabled()) {
             log.info("HttpNode Http Call Result:{}", JsonUtils.obj2Json(httpCallResult));

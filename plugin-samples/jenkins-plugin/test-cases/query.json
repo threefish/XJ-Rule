@@ -1,0 +1,70 @@
+[
+  {
+    "name": "根目录 Job 列表",
+    "input": {
+      "action": "jobs",
+      "limit": 20
+    }
+  },
+  {
+    "name": "展开文件夹",
+    "input": {
+      "action": "jobs",
+      "folder": "team/backend",
+      "limit": 20
+    }
+  },
+  {
+    "name": "Job 详情与参数定义",
+    "input": {
+      "action": "job_detail",
+      "job": "team/backend/app"
+    }
+  },
+  {
+    "name": "最近构建",
+    "input": {
+      "action": "builds",
+      "job": "team/backend/app",
+      "limit": 10
+    }
+  },
+  {
+    "name": "构建详情与阶段",
+    "input": {
+      "action": "build_detail",
+      "job": "team/backend/app",
+      "buildNumber": 1
+    }
+  },
+  {
+    "name": "控制台日志（尾部）",
+    "input": {
+      "action": "console",
+      "job": "team/backend/app",
+      "buildNumber": 1
+    }
+  },
+  {
+    "name": "队列项状态",
+    "input": {
+      "action": "queue",
+      "queueId": "1"
+    }
+  },
+  {
+    "name": "代理节点",
+    "input": {
+      "action": "nodes",
+      "limit": 50
+    }
+  },
+  {
+    "name": "测试报告",
+    "input": {
+      "action": "test_report",
+      "job": "team/backend/app",
+      "maxFailures": 10
+    }
+  }
+]

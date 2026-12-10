@@ -1,0 +1,9 @@
+[
+  {
+    "name": "触发被门控拒绝（默认预期）",
+    "input": {
+      "job": "team/backend/app",
+      "confirm": true
+    }
+  }
+]

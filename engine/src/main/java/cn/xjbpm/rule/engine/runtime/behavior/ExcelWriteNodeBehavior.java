@@ -17,6 +17,7 @@
 package cn.xjbpm.rule.engine.runtime.behavior;
 
 import cn.xjbpm.rule.common.utils.ExcelUtils;
+import cn.xjbpm.rule.common.utils.FilePathValidatorUtils;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
 import cn.xjbpm.rule.engine.definition.model.nodes.ExcelWriteNode;
@@ -72,8 +73,9 @@ public class ExcelWriteNodeBehavior implements NodeBehavior {
         Map<String, Object> variable = context.getVariable();
         RuleProperties ruleProperties = context.getEngineServices().getRuleProperties();
         String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
-        String filePath = evaluateString(node.getFilePath(), variable);
-        Path path = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId(), filePath);
+        String executionId = String.valueOf(context.getProcessInstance().getId());
+        String filePath = FilePathValidatorUtils.ensureRelative(evaluateString(node.getFilePath(), variable));
+        Path path = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId(), filePath);
         return ExcelWriteExecutionContext.builder()
                 .filePath(path.toString())
                 .sheetName(evaluateString(node.getSheetName(), variable))

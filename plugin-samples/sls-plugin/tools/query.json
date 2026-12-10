@@ -1,0 +1,99 @@
+{
+  "name": "query",
+  "className": "cn.xjbpm.rule.plugin.sls.QueryTool",
+  "description": "只读查询阿里云日志服务 SLS（多实例，用 instance 指定账号+地域）。action：projects（账号可见的 Project）、logstores（Project 下的 Logstore）、logstore_detail（TTL/分片等）、search（按时间范围查询日志，支持检索语句与 SQL）、histogram（先看日志时间分布）、saved_searches（控制台保存的查询）、run_saved_search（按名称执行保存的查询）、log_search / log_page（检索/翻页 search 落盘的日志）。时间参数 from/to 支持 15m、1h、24h、7d、epoch 秒/毫秒或 ISO-8601，默认最近 15 分钟；跨度默认不超过 24 小时。search 检索时每页 100 行、最多翻 5 页，limit 最大 500；SQL 查询（含 |）只取一页，请用 LIMIT 控制行数。结果超过内联阈值时只返回 logId 与前几行，必须再用 log_search 或 log_page 读取，不要声称看过完整日志。本插件只读，不写日志、不改配置。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["projects", "logstores", "logstore_detail", "search", "histogram", "saved_searches", "run_saved_search", "log_search", "log_page"],
+      "description": "要执行的操作"
+    },
+    "instance": {
+      "type": "string",
+      "description": "SLS 实例名称（插件配置 instances 中的第一列）；只有一个实例时可省略"
+    },
+    "project": {
+      "type": "string",
+      "description": "SLS Project 名称；除 projects、log_search、log_page 外必填"
+    },
+    "logstore": {
+      "type": "string",
+      "description": "Logstore 名称；search / histogram / logstore_detail 必填，run_saved_search 省略时用保存查询里的值"
+    },
+    "query": {
+      "type": "string",
+      "description": "查询语句，如 status: 500、level: ERROR，或 SQL：* | SELECT count(*) GROUP BY status。查全部用 *。最长 4096 字符"
+    },
+    "from": {
+      "type": "string",
+      "description": "开始时间。支持 15m/1h/24h/7d、epoch 秒/毫秒、ISO-8601（带 Z 或偏移）；省略时默认为 to 前 15 分钟"
+    },
+    "to": {
+      "type": "string",
+      "description": "结束时间，格式同 from；省略时默认为当前时间"
+    },
+    "topic": {
+      "type": "string",
+      "description": "日志主题 Topic，可选"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 100,
+      "description": "search 本次最多返回条数（默认 100）；projects 默认 50（上限 100）；logstores / saved_searches 默认 100（上限 500 / 100）"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000,
+      "default": 0,
+      "description": "logstores 的起始位置；search 的起始日志偏移（SQL 查询无效）"
+    },
+    "reverse": {
+      "type": "boolean",
+      "default": true,
+      "description": "search 是否按时间倒序（最新在前），默认 true"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "projects/logstores/saved_searches 的名称过滤；log_search 必填，检索串（不区分大小写）"
+    },
+    "name": {
+      "type": "string",
+      "description": "run_saved_search：保存查询的名称"
+    },
+    "logId": {
+      "type": "string",
+      "description": "search 返回的日志文件 ID；log_search / log_page 必填"
+    },
+    "startLine": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "log_page 起始行号（从 1 开始）"
+    },
+    "lineCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 100,
+      "description": "log_page 本次返回的最大行数"
+    },
+    "contextLines": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 2,
+      "description": "log_search 每个命中行的上下文行数"
+    },
+    "maxMatches": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20,
+      "description": "log_search 最多返回的命中数"
+    }
+  },
+  "required": ["action"]
+}

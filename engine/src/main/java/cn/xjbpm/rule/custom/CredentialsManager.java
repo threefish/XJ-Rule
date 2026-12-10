@@ -49,6 +49,10 @@ public interface CredentialsManager {
 
     FeishuCredential getFeishuCredential(String credentialId);
 
+    WecomAiBotCredential getWecomAiBotCredential(String credentialId);
+
+    WeChatBotCredential getWeChatBotCredential(String credentialId);
+
     CryptoCredential getCryptoCredential(String credentialId);
 
     OcrCredential getOcrCredential(String credentialId);

@@ -1,0 +1,26 @@
+{
+  "name": "amap",
+  "displayName": "高德地图",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "高德地图 Web 服务插件：地址与坐标互转、POI 关键字/周边搜索、驾车/步行/骑行/公交路径规划。需要在高德控制台创建「Web服务」类型的 Key。",
+  "tools": ["amap_geocode", "amap_search_poi", "amap_plan_route"],
+  "config": {
+    "title": "高德地图配置",
+    "properties": {
+      "apiKey": {
+        "type": "string",
+        "title": "Web 服务 Key",
+        "secret": true,
+        "required": true,
+        "description": "高德开放平台控制台创建的「Web服务」类型 Key（不是 JS API / Android / iOS 的 Key）"
+      },
+      "defaultCity": {
+        "type": "string",
+        "title": "默认城市",
+        "description": "调用未指定 city 时使用的城市名或 citycode，例如 北京、310000；留空则不限定城市"
+      }
+    },
+    "required": ["apiKey"]
+  }
+}

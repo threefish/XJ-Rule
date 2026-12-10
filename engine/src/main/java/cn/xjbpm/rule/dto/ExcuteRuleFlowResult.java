@@ -23,7 +23,10 @@ import cn.xjbpm.rule.engine.runtime.model.TraceLog;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -56,7 +59,16 @@ public class ExcuteRuleFlowResult {
 
     private Map<String, Object> nodesData;
 
+    private List<FileOutput> fileOutputs = new ArrayList<>();
+
     public String getTimeConsumingStr() {
         return TimeFormatUtil.formatMs(timeConsuming);
+    }
+
+    @Data
+    public static class FileOutput implements Serializable {
+        private String nodeId;
+        private String filePath;
+        private String fileName;
     }
 }

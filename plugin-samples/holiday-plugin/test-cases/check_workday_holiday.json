@@ -1,0 +1,9 @@
+{
+  "name": "国庆节当天",
+  "description": "法定节假日，应返回不上班",
+  "tool": "check_workday",
+  "args": {
+    "date": "2026-10-01",
+    "days": 1
+  }
+}

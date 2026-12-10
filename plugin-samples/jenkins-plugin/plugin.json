@@ -1,0 +1,104 @@
+{
+  "name": "jenkins",
+  "displayName": "Jenkins 构建",
+  "version": "1.1.2",
+  "author": "黄川",
+  "description": "Jenkins 多实例运维插件：按实例名称查询 Job/文件夹、构建列表与详情、Pipeline 阶段、队列项、代理节点、JUnit 测试报告；Git Parameter 自动拉取分支/标签列表；控制台日志落盘为临时文件，通过 log_search / log_page 分段检索。触发构建由实例级开关控制，默认关闭。",
+  "tools": ["query", "trigger"],
+  "config": {
+    "title": "Jenkins 实例配置",
+    "description": "每个实例一行。API Token 加密保存且不回显，留空表示保持原值；修改实例名称不会丢失已保存的 Token。",
+    "properties": {
+      "instances": {
+        "type": "array",
+        "title": "Jenkins 实例",
+        "itemKey": "name",
+        "maxItems": 10,
+        "items": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "名称",
+              "placeholder": "prod",
+              "description": "工具参数 instance 使用这个名称：字母、数字、下划线、短横线，1-32 位"
+            },
+            "username": {
+              "type": "string",
+              "title": "用户名",
+              "placeholder": "ci-bot",
+              "description": "Jenkins 用户名，与 API Token 组成 Basic Auth"
+            },
+            "url": {
+              "type": "string",
+              "title": "地址",
+              "span": 2,
+              "placeholder": "https://jenkins.example.com",
+              "description": "Jenkins 根地址；可粘贴 Job 链接，会自动截断到根路径"
+            },
+            "token": {
+              "type": "string",
+              "title": "API Token",
+              "span": 2,
+              "secret": true,
+              "placeholder": "Jenkins 用户 API Token（不是登录密码）"
+            },
+            "allowTrigger": {
+              "type": "boolean",
+              "title": "允许触发构建",
+              "default": false,
+              "description": "关闭时 plugin_jenkins_trigger 不会发出任何请求"
+            }
+          },
+          "required": ["name", "url", "username", "token"]
+        }
+      },
+      "defaultInstance": {
+        "type": "string",
+        "title": "默认实例",
+        "description": "可选。工具调用未指定 instance 时使用，必须与实例表格中的名称一致；只有一个实例时可留空"
+      },
+      "insecureSkipTlsVerify": {
+        "type": "boolean",
+        "title": "跳过 TLS 证书校验",
+        "default": false,
+        "description": "仅在自签名证书环境开启；生产环境建议保持关闭"
+      },
+      "requestTimeoutSeconds": {
+        "type": "integer",
+        "title": "单请求超时（秒）",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 20
+      },
+      "inlineLogLines": {
+        "type": "integer",
+        "title": "日志内联行数",
+        "default": 80,
+        "minimum": 10,
+        "maximum": 500,
+        "description": "console 返回时直接附带的最新日志行数；更多内容用 log_search / log_page 读取"
+      },
+      "fetchLogLines": {
+        "type": "integer",
+        "title": "日志落盘行数",
+        "default": 3000,
+        "minimum": 100,
+        "maximum": 50000,
+        "description": "单次控制台日志保留的最大行数（取末尾最新日志）"
+      },
+      "logStoreDir": {
+        "type": "string",
+        "title": "日志文件目录",
+        "description": "可选，默认系统临时目录/xj-jenkins-logs；插件按 12 小时 / 200MB 自动清理"
+      },
+      "maxBuilds": {
+        "type": "integer",
+        "title": "构建列表默认条数",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100
+      }
+    },
+    "required": ["instances"]
+  }
+}

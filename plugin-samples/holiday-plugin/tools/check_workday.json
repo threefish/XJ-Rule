@@ -1,0 +1,17 @@
+{
+  "name": "check_workday",
+  "className": "cn.xjbpm.rule.plugin.holiday.CheckWorkdayTool",
+  "description": "判断指定日期（或从该日期起的连续多天）在中国是否上班，自动处理周末、法定节假日和调休补班。需要「仅工作日执行」「跳过节假日」「今天要不要上班」这类判断时使用；不要用普通周一到周五的规则自行推断，中国的调休会让周六上班、工作日放假。",
+  "properties": {
+    "date": {
+      "type": "string",
+      "description": "起始日期，格式 yyyy-MM-dd，默认今天（北京时间）"
+    },
+    "days": {
+      "type": "integer",
+      "description": "连续判断的天数，1-31，默认 1",
+      "default": 1
+    }
+  },
+  "required": []
+}

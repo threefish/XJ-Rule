@@ -1,0 +1,95 @@
+{
+  "name": "file",
+  "className": "cn.xjbpm.rule.plugin.ftp.FileTool",
+  "description": "FTP/FTPS 文件操作（多实例，用 instance 指定服务器）。读：list（列目录，优先 MLSD，兼容 LIST；默认每条只含 name/isDirectory/size/lastModified，需 path 传 detail=true；条目多时用 offset+maxEntries 分页）、stat（文件/目录元数据）、get（文本内联分段读取；二进制下载到插件产出目录，平台自动登记为会话附件）。写：put（上传 UTF-8 文本）、mkdir（建目录）、move（重命名/移动，支持 items 批量最多 50 条）、delete（仅删除文件）。批量改名用 move 的 items 一次提交，传 dryRun=true 预览映射。path 相对于实例的 basePath，可含中文与空格。写入仅当实例开启 allowWrite 且传 confirm=true 才连接服务器；dryRun 不连接服务器。密码只从插件配置读取，绝不要向对话索取。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["list", "stat", "get", "put", "mkdir", "move", "delete"],
+      "description": "要执行的操作"
+    },
+    "instance": {
+      "type": "string",
+      "description": "实例名称（插件配置 instances 中的名称）；只有一个实例时可省略"
+    },
+    "path": {
+      "type": "string",
+      "description": "相对于实例 basePath 的路径，如 reports/2026-10.pdf；list/stat 可省略或传空字符串表示根目录；put/mkdir/delete 必填；move 单条模式下为源路径"
+    },
+    "destPath": {
+      "type": "string",
+      "description": "move 单条模式：目标路径，必须在同一实例内"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string", "description": "源路径"},
+          "destPath": {"type": "string", "description": "目标路径"},
+          "overwrite": {"type": "boolean", "description": "目标已存在时是否覆盖，默认取外层 overwrite"}
+        },
+        "required": ["path", "destPath"]
+      },
+      "description": "move 批量模式：一次提交多条映射（最多 50 条），与 path/destPath 二选一"
+    },
+    "overwrite": {
+      "type": "boolean",
+      "default": false,
+      "description": "move：目标已存在时是否覆盖（默认 false，存在则拒绝；批量可用每条的 overwrite 覆盖）"
+    },
+    "maxEntries": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 100,
+      "description": "list：单次返回条目数上限（按名称排序后从 offset 开始取）"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "list：跳过排序后前 N 条，用于翻页（配合返回的 nextOffset）；get：从文件第几个字节开始读（需要服务器支持 REST）"
+    },
+    "detail": {
+      "type": "boolean",
+      "default": false,
+      "description": "list：为 true 时每条额外返回 path"
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 1024,
+      "default": 65536,
+      "description": "get：单次读取字节数，默认 65536，最大取插件配置 maxGetBytes"
+    },
+    "asText": {
+      "type": "boolean",
+      "description": "get：强制按 UTF-8 文本读取（即使扩展名不像文本）"
+    },
+    "attach": {
+      "type": "boolean",
+      "default": false,
+      "description": "get：文本文件也完整下载并登记为会话附件（受 maxDownloadBytes 限制）"
+    },
+    "content": {
+      "type": "string",
+      "description": "put：文件内容（UTF-8 文本），字节数不能超过插件配置 maxPutBytes"
+    },
+    "paths": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "delete：要删除的文件路径列表（最多 20 个），与 path 二选一"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false,
+      "description": "delete/move：为 true 时只校验并返回将要操作的路径，不连接服务器"
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "写操作必须为 true，表示已向用户展示目标并取得明确同意；未确认时直接拒绝"
+    }
+  },
+  "required": ["action"]
+}

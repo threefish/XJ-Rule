@@ -1,0 +1,16 @@
+{
+  "name": "redeploy",
+  "className": "cn.xjbpm.rule.plugin.rancher.RedeployTool",
+  "description": "重新部署（滚动重启）Rancher 工作负载。调用前必须先用 plugin_rancher_query action=workloads 确认 projectId 与 workloadId，并向用户确认目标；成功后用 action=pods 核对新 Pod（滚动更新需要时间）。需要管理员在插件配置中开启 allowRedeploy，且 Token 对目标工作负载有 update 权限。",
+  "properties": {
+    "projectId": {
+      "type": "string",
+      "description": "项目 ID，如 local:p-xxxxx；省略时用插件配置的 defaultProjectId"
+    },
+    "workloadId": {
+      "type": "string",
+      "description": "工作负载 ID，格式 type:namespace:name，如 deployment:default:my-app；来自 query action=workloads 的 id 字段"
+    }
+  },
+  "required": ["workloadId"]
+}

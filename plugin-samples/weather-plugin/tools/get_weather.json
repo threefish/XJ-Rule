@@ -1,0 +1,35 @@
+{
+  "name": "get_weather",
+  "className": "cn.xjbpm.rule.plugin.weather.WeatherTool",
+  "description": "查询指定城市的实时天气与未来多日预报（免密钥，数据来自 Open-Meteo）。支持城市名（中英文）或经纬度；可同时返回 PM2.5、AQI 等空气质量数据。",
+  "properties": {
+    "location": {
+      "type": "string",
+      "description": "城市名称（中英文均可，如 北京、上海、Tokyo）或“纬度,经度”（如 39.9042,116.4074）。已提供 latitude/longitude 时可省略"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "纬度，-90 到 90；与 longitude 同时提供时优先使用"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "经度，-180 到 180；与 latitude 同时提供时优先使用"
+    },
+    "days": {
+      "type": "integer",
+      "description": "预报天数，1-16，默认 3",
+      "default": 3
+    },
+    "language": {
+      "type": "string",
+      "description": "天气描述语言：zh（默认，中文）或 en（英文）",
+      "default": "zh"
+    },
+    "include_air_quality": {
+      "type": "boolean",
+      "description": "是否同时返回空气质量（PM2.5、PM10、臭氧、US AQI 等），默认 false",
+      "default": false
+    }
+  },
+  "required": []
+}

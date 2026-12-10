@@ -1,0 +1,189 @@
+{
+  "name": "query",
+  "className": "cn.xjbpm.rule.plugin.rancher.QueryTool",
+  "description": "只读查询 Rancher。action：projects（项目列表）、pods（Pod 与状态，可按 keyword/namespace 过滤）、pod_detail（详情与最近事件）、pod_metrics（当前 CPU/内存用量，等价 kubectl top pod）、logs（单次快速拉取 1-5 个 Pod 日志并落盘）、log_collect（按时间窗口续采并记录覆盖率/缺口，返回 jobId/logId，继续采集时传同一 jobId 直到 continue=false）、log_search（按 logId + keyword 游标检索）、log_page（按 logId 连续翻页）、log_line（读取单行字符片段）、log_export（把完整关键日志导出为 txt 附件）、pod_exec（容器内只读文件查看，需 allowExec 与 pods/exec 权限）、file_pull（一条 exec 长连接流式拉取容器内整个文件到缓存，需 allowExec 与 pods/exec 权限）、workloads（工作负载与 canRedeploy）。要组装历史订单全部原始日志时优先 file_pull + log_export(all=true,lineNumbers=false)，不要用 pod_exec 分段读或让模型复制日志。logs/log_collect/log_export 的 capturedFileComplete=true 仅表示已接收数据完整落盘；apiVisibleComplete=true 仅表示 Pod Log API 当前可见的请求范围完整，仍不保证 kubelet 未轮转或删除的历史日志。log_page 超长行返回存根与 longLines，必须用 log_line + charOffset 分段读全；log_search 的 maxMatches 只限制单次展示，hasMore=true 时用 nextAfterLine 续查。podNames 支持 namespace/pod；多容器未指定 container 时返回 needsContainer。重新部署用 plugin_rancher_redeploy，先查 workloads 并征得用户确认。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["projects", "pods", "pod_detail", "pod_metrics", "logs", "log_collect", "log_search", "log_page", "log_line", "log_export", "pod_exec", "file_pull", "workloads"],
+      "description": "要执行的操作"
+    },
+    "projectId": {
+      "type": "string",
+      "description": "项目 ID，如 local:p-xxxxx。省略时用插件配置的 defaultProjectId；仍未配置则扫描有权限的项目"
+    },
+    "namespace": {
+      "type": "string",
+      "description": "命名空间，pods/workloads 可用于过滤；pod_detail/pod_metrics/logs/pod_exec/file_pull 可省略并由插件自动解析"
+    },
+    "startTime": {
+      "type": "string",
+      "description": "log_collect 请求范围起点，ISO-8601，如 2026-11-26T10:00:00Z；首次调用后冻结"
+    },
+    "endTime": {
+      "type": "string",
+      "description": "log_collect 请求范围终点，ISO-8601；省略时为当前时间，单任务范围不能超过 24 小时"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "pods/workloads：按名称、命名空间、workloadId 模糊过滤；log_search：必填，检索串（不区分大小写）"
+    },
+    "podName": {
+      "type": "string",
+      "description": "pod_detail/pod_metrics/pod_exec/file_pull 使用的 Pod 名，支持 \"namespace/pod\"；namespace 未提供时自动解析"
+    },
+    "podNames": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "logs 使用的 Pod 列表，1-5 个，元素可为 \"pod\" 或 \"namespace/pod\""
+    },
+    "container": {
+      "type": "string",
+      "description": "容器名，logs/pod_exec/file_pull 使用；Pod 只有一个容器时可省略，多容器省略时报错"
+    },
+    "command": {
+      "type": "string",
+      "enum": ["ls", "stat", "read", "grep", "find"],
+      "description": "pod_exec 的只读命令：ls 列目录、stat 看文件信息、read 按行读文件、grep 按固定串检索（返回行号）、find 按文件名查找"
+    },
+    "path": {
+      "type": "string",
+      "description": "pod_exec / file_pull 的容器内绝对路径，如 /app/logs/app.log"
+    },
+    "pattern": {
+      "type": "string",
+      "description": "pod_exec 的 grep 检索串（固定字符串）或 find 的文件名通配符（如 *.log）"
+    },
+    "tailLines": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 20000,
+      "description": "logs 每个 Pod 拉取的末尾行数，默认取插件配置 fetchLogLines"
+    },
+    "sinceSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 604800,
+      "description": "只取最近 N 秒的日志，可选"
+    },
+    "previous": {
+      "type": "boolean",
+      "default": false,
+      "description": "logs 是否读取上一个已终止实例的日志（排查崩溃重启）"
+    },
+    "includeEvents": {
+      "type": "boolean",
+      "default": false,
+      "description": "pod_detail 是否附带最近事件"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "pods/workloads/projects 返回条数上限"
+    },
+    "jobId": {
+      "type": "string",
+      "description": "log_collect 首次返回的 32 位十六进制任务 ID；续采和 log_export 可代替 logId 使用"
+    },
+    "logId": {
+      "type": "string",
+      "description": "logs/log_collect/pod_exec/file_pull 返回的文件 ID；log_search / log_page / log_line / log_export 必填"
+    },
+    "lineNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "log_line 的行号，与 log_page 返回的行号同一坐标系（指定 pod 时为该 Pod 段内行号）"
+    },
+    "charOffset": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "log_line 该行内的字符偏移（0 开始）；续读时用上一次返回的 nextCharOffset"
+    },
+    "maxChars": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6000,
+      "default": 4000,
+      "description": "log_line 本次返回的最大字符数；返回 hasMore=true 时按 nextCharOffset 继续"
+    },
+    "startLine": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "log_page 起始行号（从 1 开始）；log_export 的显式选择起点；pod_exec 的 read 起始行号"
+    },
+    "endLine": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "log_export 的显式选择终点（包含该行），需与 startLine 搭配"
+    },
+    "lineCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 200,
+      "description": "log_page 本次返回的最大行数；pod_exec 的 read 读取行数"
+    },
+    "contextLines": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 2,
+      "description": "log_search 每个命中行的上下文行数"
+    },
+    "afterLine": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "log_search 游标，从 0 开始；hasMore=true 时用上一次返回的 nextAfterLine 继续"
+    },
+    "maxMatches": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "log_search 最多返回的命中数；pod_exec 的 grep 最多命中行数"
+    },
+    "timeoutSeconds": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 300,
+      "default": 120,
+      "description": "file_pull 的 exec 长连接超时秒数；超时不保留部分文件"
+    },
+    "maxBytes": {
+      "type": "integer",
+      "minimum": 1048576,
+      "maximum": 209715200,
+      "default": 209715200,
+      "description": "file_pull 允许落盘的最大字节数，默认 200MB；触顶不保留部分文件"
+    },
+    "pod": {
+      "type": "string",
+      "description": "log_search / log_page / log_line 限定单个 Pod，支持 \"namespace/pod\" 或 Pod 名"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "log_export 要导出的关键词，命中任意一个即选择该行；与 contextLines 一起导出完整上下文"
+    },
+    "all": {
+      "type": "boolean",
+      "default": false,
+      "description": "log_export 是否导出缓存文件全部行；与 keywords/显式行范围组合时以 all=true 为准"
+    },
+    "lineNumbers": {
+      "type": "boolean",
+      "default": true,
+      "description": "log_export 是否在每行前写行号；组装原始日志 TXT 时设为 false"
+    },
+    "fileName": {
+      "type": "string",
+      "description": "log_export 附件文件名，仅接受不含路径的安全文件名；超过 45MB 自动分卷"
+    }
+  },
+  "required": ["action"]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "amap_search_poi",
+  "className": "cn.xjbpm.rule.plugin.amap.SearchPoiTool",
+  "description": "高德 POI 搜索。传 location（\"经度,纬度\"）时为周边搜索，按距离由近到远返回；不传 location 时为城市内关键字搜索。适合找门店、充电桩、停车场、餐饮等地点，返回名称、地址、电话、坐标与距离。坐标为 GCJ-02 体系。",
+  "properties": {
+    "keywords": {
+      "type": "string",
+      "description": "搜索关键字（必填），如「咖啡馆」「充电桩」「北京大学」"
+    },
+    "city": {
+      "type": "string",
+      "description": "城市名或 citycode，如 北京、310000；不传时使用插件配置的默认城市"
+    },
+    "location": {
+      "type": "string",
+      "description": "中心点坐标 \"经度,纬度\"，传入后切换为周边搜索"
+    },
+    "radius": {
+      "type": "integer",
+      "description": "周边搜索半径（米），1-50000，默认 3000",
+      "default": 3000
+    },
+    "types": {
+      "type": "string",
+      "description": "POI 分类码或分类名，多个用 | 分隔，如 050000（餐饮服务）"
+    },
+    "page": {
+      "type": "integer",
+      "description": "页码，1-100，默认 1",
+      "default": 1
+    },
+    "page_size": {
+      "type": "integer",
+      "description": "每页条数，1-25，默认 10",
+      "default": 10
+    }
+  },
+  "required": ["keywords"]
+}

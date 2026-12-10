@@ -1,0 +1,87 @@
+{
+  "name": "rancher",
+  "displayName": "Rancher 运维",
+  "version": "1.3.2",
+  "author": "黄川",
+  "description": "Rancher 集群运维插件：项目/Pod/工作负载查询、Pod 详情与事件、资源指标、日志流式落盘与时间窗口续采、完整行索引/游标搜索/超长行分段读取、关键日志 txt 附件导出、容器内只读文件查看（ls/stat/read/grep/find）、容器文件流式整文件拉取（file_pull）、工作负载重新部署。日志与命令输出会落盘为临时文件，通过 log_search / log_page 按需读取，超长单行用 log_line 按字符分段读全；file_pull 可把历史订单完整原始日志组装成单个 TXT。",
+  "tools": ["query", "redeploy"],
+  "config": {
+    "title": "Rancher 连接配置",
+    "properties": {
+      "serverUrl": {
+        "type": "string",
+        "title": "Rancher 地址",
+        "required": true,
+        "format": "uri",
+        "description": "例如 https://rancher.example.com，末尾不要带 /"
+      },
+      "token": {
+        "type": "string",
+        "title": "API Token",
+        "secret": true,
+        "required": true,
+        "description": "Rancher API Token，加密保存、不回显；建议使用项目级只读 Token，重新部署需要项目更新权限"
+      },
+      "defaultProjectId": {
+        "type": "string",
+        "title": "默认项目 ID",
+        "description": "可选，如 local:p-xxxxx。Token 看不到 /v3/projects 时填这里，query/redeploy 可省略 projectId"
+      },
+      "insecureSkipTlsVerify": {
+        "type": "boolean",
+        "title": "跳过 TLS 证书校验",
+        "default": true,
+        "description": "自签名证书环境开启；证书有效时建议关闭"
+      },
+      "requestTimeoutSeconds": {
+        "type": "integer",
+        "title": "单请求超时（秒）",
+        "default": 10,
+        "minimum": 5,
+        "maximum": 20
+      },
+      "inlineLogLines": {
+        "type": "integer",
+        "title": "日志摘要内联行数（每 Pod）",
+        "default": 100,
+        "minimum": 10,
+        "maximum": 500,
+        "description": "logs 返回摘要时每个 Pod 直接附带的行数（取末尾最新日志）"
+      },
+      "fetchLogLines": {
+        "type": "integer",
+        "title": "日志落盘行数（每 Pod）",
+        "default": 2000,
+        "minimum": 100,
+        "maximum": 20000,
+        "description": "旧 logs 快速路径每个 Pod 拉取并写入本地文件的行数上限；需要续采用 log_collect"
+      },
+      "logByteLimit": {
+        "type": "integer",
+        "title": "单次日志请求字节上限",
+        "default": 4194304,
+        "minimum": 65536,
+        "maximum": 16777216,
+        "description": "流式落盘时单窗口/单 Pod 的字节上限，默认 4MiB，最大 16MiB；触顶会标记缺口并尝试缩小时间窗口"
+      },
+      "logStoreDir": {
+        "type": "string",
+        "title": "日志文件目录",
+        "description": "可选，默认系统临时目录/xj-rancher-logs；插件按 12 小时 / 200MB 自动清理"
+      },
+      "allowRedeploy": {
+        "type": "boolean",
+        "title": "允许重新部署",
+        "default": false,
+        "description": "默认关闭。开启后 plugin_rancher_redeploy 才能执行写操作"
+      },
+      "allowExec": {
+        "type": "boolean",
+        "title": "允许进入容器查看文件",
+        "default": false,
+        "description": "默认关闭。开启后 action=pod_exec 可执行只读命令（ls/stat/read/grep/find），action=file_pull 可流式拉取容器文件。需要 Token 具备 pods/exec 权限，Rancher Read-only 角色没有该权限"
+      }
+    },
+    "required": ["serverUrl", "token"]
+  }
+}

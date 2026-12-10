@@ -1,0 +1,9 @@
+[
+  {
+    "name": "携带配置密钥访问 httpbin /bearer",
+    "input": {
+      "path": "/bearer",
+      "method": "GET"
+    }
+  }
+]

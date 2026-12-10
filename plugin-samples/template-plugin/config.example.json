@@ -1,0 +1,48 @@
+{
+  "title": "模板插件配置",
+  "properties": {
+    "baseUrl": {
+      "type": "string",
+      "title": "接口地址",
+      "required": true,
+      "default": "https://httpbin.org",
+      "format": "uri",
+      "description": "HTTP 请求的基础地址，末尾不要带 /"
+    },
+    "apiKey": {
+      "type": "string",
+      "title": "API Key",
+      "secret": true,
+      "required": true,
+      "description": "加密保存、不回显；示例可用任意非空字符串访问 httpbin 的 /bearer"
+    },
+    "authHeader": {
+      "type": "string",
+      "title": "鉴权 Header",
+      "default": "Authorization",
+      "description": "API Key 放在哪个请求头，默认 Authorization"
+    },
+    "authScheme": {
+      "type": "string",
+      "title": "鉴权前缀",
+      "default": "Bearer",
+      "description": "拼在 API Key 前，例如 Bearer；留空表示直接使用 API Key"
+    },
+    "timeoutSeconds": {
+      "type": "integer",
+      "title": "请求超时（秒）",
+      "default": 15,
+      "minimum": 1,
+      "maximum": 60
+    },
+    "maxResponseChars": {
+      "type": "integer",
+      "title": "响应截断长度",
+      "default": 4000,
+      "minimum": 200,
+      "maximum": 20000,
+      "description": "响应体超过该长度时截断，避免把超大结果塞进模型上下文"
+    }
+  },
+  "required": ["baseUrl", "apiKey"]
+}

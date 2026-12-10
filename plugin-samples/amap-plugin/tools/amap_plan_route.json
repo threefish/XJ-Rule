@@ -1,0 +1,34 @@
+{
+  "name": "amap_plan_route",
+  "className": "cn.xjbpm.rule.plugin.amap.PlanRouteTool",
+  "description": "高德路径规划：驾车、步行、骑行、公交四种方式，返回距离、耗时（含文字描述）、过路费/打车费估计和主要途经道路。起终点必须传 \"经度,纬度\"（可先用 amap_geocode 把地址转成坐标）。公交模式必须提供 city。坐标为 GCJ-02 体系。",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "description": "出行方式：driving（驾车，默认）、walking、bicycling、transit（公交/地铁）",
+      "default": "driving"
+    },
+    "origin": {
+      "type": "string",
+      "description": "起点坐标 \"经度,纬度\"（必填），如 116.481488,39.990464"
+    },
+    "destination": {
+      "type": "string",
+      "description": "终点坐标 \"经度,纬度\"（必填）"
+    },
+    "city": {
+      "type": "string",
+      "description": "transit 模式必填：城市中文名或 citycode，如 北京、310000"
+    },
+    "strategy": {
+      "type": "integer",
+      "description": "路线策略编号：驾车 0=速度优先 1=费用优先 2=距离优先 3=不走高速 4=躲避拥堵…；公交 0=最快捷 1=最经济 2=最少换乘 3=最少步行 5=不乘地铁"
+    },
+    "include_steps": {
+      "type": "boolean",
+      "description": "是否返回逐段导航指示（最多 20 条），默认 false 只返回汇总",
+      "default": false
+    }
+  },
+  "required": ["origin", "destination"]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "siliconflow-image",
+  "displayName": "文生图（硅基流动）",
+  "version": "1.1.0",
+  "author": "黄川",
+  "description": "基于硅基流动 SiliconFlow 文生图 API 的图片生成插件",
+  "tools": ["generate_image"],
+  "config": {
+    "title": "SiliconFlow 配置",
+    "properties": {
+      "apiKey": {
+        "type": "string",
+        "title": "API Key",
+        "secret": true,
+        "required": true,
+        "description": "SiliconFlow 控制台 -> API Keys 生成的密钥（形如 sk-xxxx）"
+      },
+      "baseUrl": {
+        "type": "string",
+        "title": "接口地址",
+        "default": "https://api.siliconflow.cn/v1/images/generations",
+        "format": "uri",
+        "description": "一般无需修改；本地联调时可指向 mock 服务"
+      }
+    },
+    "required": ["apiKey"]
+  }
+}

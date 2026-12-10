@@ -1,0 +1,229 @@
+# ============================================================================
+# 启动期配置（application.yml）
+#
+# 这里只保留「启动时就必需、改了必须重启」的配置：
+#   - 数据库/HTTP/序列化等 Spring 基础设施；
+#   - 文件目录、部署拓扑、CORS、出站安全边界；
+#   - 密钥类（数据库口令、加密口令/盐、JWT 密钥、初始管理员口令）；
+#   - @Scheduled 表达式与线程/进程资源上限。
+#
+# 运行期可在管理台热改的参数放在 config-defaults.yml（导入优先级更低），
+# 它同时作为数据库为空时的种子与灾备基线，详见该文件头部。
+# 同一个键不要在两处重复配置。
+# ============================================================================
+server:
+  compression:
+    enabled: true
+    # 只压缩静态资源与普通 JSON；text/event-stream 不在列表内，避免破坏 SSE 流式响应
+    mime-types: application/javascript,text/javascript,text/css,application/json,application/xml,text/plain,text/html
+    min-response-size: 2KB
+spring:
+  application:
+    name: xj-rule
+  # 运行期配置种子；optional: 保证文件缺失时仍能启动（此时使用代码默认值）
+  config:
+    import: optional:classpath:config-defaults.yml
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 生产部署请通过环境变量覆盖；默认值仅用于本地开发
+    password: ${RULE_DB_PASSWORD:123456}
+    url: "${RULE_DB_URL:jdbc:mysql://127.0.0.1:3306/rule?useUnicode=true&characterEncoding=UTF-8}"
+    username: ${RULE_DB_USERNAME:root}
+    hikari:
+      autoCommit: true
+      maximumPoolSize: 50
+      maxLifetime: 1800000
+      idleTimeout: 60000
+      minimumIdle: 10
+      initializationFailTimeout: 10000
+      connectionTimeout: 3000
+      validationTimeout: 5000
+      connectionTestQuery: SELECT 1
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+        show_sql: false
+        order_inserts: true
+        order_updates: true
+        jdbc:
+          batch_size: 500
+          batch_versioned_data: true
+
+    hibernate:
+      ddl-auto: update
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  freemarker:
+    cache: false
+    charset: UTF-8
+    checkTemplateLocation: true
+    content-type: text/html
+    enabled: true
+    suffix: .ftl
+    template-loader-path: classpath:/templates/
+
+rule:
+  # 引擎工作池与手工执行超时（启动期固定）
+  akkaGlobalWorkerPoolInitSize: 100
+  akkaGlobalWorkerPoolMaxSize: 2000
+  akkaDefaultExecuteTimeoutSeconds: 600
+  # 文件目录：必须放在配置文件中，不入配置表；生产通过 RULE_DATA_DIR / RULE_MODEL_CACHE_DIR 覆盖
+  attachmentPath: "${RULE_DATA_DIR:E:/xj-rule}/attachment"
+  snapshotStoragePath: "${RULE_DATA_DIR:E:/xj-rule}/snapshots"
+  # 对外基础地址：仅在库中无覆盖行时作为部署默认（可在管理台「通用」分组热改）；留空时按当前请求自动检测
+  baseUrl: "${RULE_BASE_URL:http://127.0.0.1:8080}"
+  # 部署形态：single（默认）| cluster。当前调度/会话/SSE/缓存/锁都在进程内，只支持单实例；
+  # 声明 cluster 在未显式确认时会直接启动失败（见 allow-unsafe-cluster）
+  deployment:
+    mode: single
+    # 仅当已自行外置分布式状态并接受风险时才开启；开启后仍会打印多实例风险告警
+    allow-unsafe-cluster: false
+  # 跨域白名单：只允许列出的前端源携带凭证访问；留空表示禁止所有跨域（同源不受影响）
+  # 部署时用 RULE_CORS_ORIGINS 覆盖（逗号分隔）
+  cors:
+    allowed-origins: "${RULE_CORS_ORIGINS:http://127.0.0.1:3000,http://localhost:3000}"
+  auth:
+    # 可信反向代理 IP：只有来自这些地址的请求才采信 X-Forwarded-For（防止伪造绕过限流）
+    trusted-proxies: []
+  # 出站安全：默认拒绝私网与云元数据地址；自建服务需显式放开并按需配置白名单
+  egress:
+    allow-private-networks: false
+    # 非空时只允许列出的域名及其子域：启用企业微信智能机器人需加 openws.work.weixin.qq.com；
+    # 启用个人微信需加 ilinkai.weixin.qq.com（扫码重定向可能还会下发同域子域）
+    allowed-hosts: []
+  # LLM 出站：AI 提供方只能由管理员配置，自建网关常部署在内网，默认放开私网；allowed-hosts 白名单仍然生效
+  llm:
+    allow-private-networks: true
+  # 站点（静态网页托管）配置
+  site:
+    # 站点根目录：必须放在配置文件中
+    path: "${RULE_DATA_DIR:E:/xj-rule}/sites"
+    # 允许嵌入站点页面的来源；管理台前端与后端不同端口时必须列出前端地址
+    frame-ancestors: "${RULE_SITE_FRAME_ANCESTORS:'self' http://127.0.0.1:3000 http://localhost:3000}"
+    # 门禁 Cookie 必须 HTTPS；纯 HTTP 内网部署才设为 false
+    cookie-secure: true
+    # 为空时复用 JWT 密钥（带域分隔前缀）
+    session-secret:
+    trash-dir: .trash
+    trash-clean-cron: 0 30 3 * * ?
+    # 站点 SQLite 库目录（位于站点根目录下）
+    db-dir: .db
+    # 站点 SQLite 连接池空闲巡检周期（毫秒），由 @Scheduled 读取，修改需重启
+    db-pool-idle-sweep-ms: 300000
+  # 加密密钥与盐：必须放在配置文件中，严禁进入配置表
+  encryption:
+    enabled: true
+    secretKey: "${RULE_ENCRYPTION_SECRET:xj-rule-encryption-secret-key-32byte}"
+    # 当前口令的版本标识，会写入密文信封（enc:v2:<keyId>:...）
+    keyId: v1
+    # PBKDF2 固定盐，同一部署内保持不变
+    salt: "${RULE_ENCRYPTION_SALT:xj-rule-default-salt-v1}"
+    # 轮换口令时：更新 secretKey/keyId，并把旧口令放在这里（keyId -> 旧口令），历史数据仍可解密
+    previousKeys: {}
+  # MCP Server 配置（注册开关、认证与网络边界属于启动期）
+  mcp:
+    enabled: true
+    execute-enabled: true
+    # MCP 认证统一使用「服务授权」中勾选了「允许 MCP」的 API Key
+    # 仅限本机调试：显式设为 true 才允许无 Key 访问
+    allow-anonymous: false
+    # 外部 MCP 客户端是否允许访问内网/回环地址（默认 false）。
+    # 仅放开 MCP 出站，LLM、Webhook、HTTP 节点等其他目标仍受 rule.egress 限制；allowed-hosts 白名单仍然生效
+    allow-private-networks: true
+    # 心跳间隔由 @Scheduled 在启动时读取，修改需重启
+    heartbeat:
+      interval-seconds: 60
+    # 连接/探活后台线程数（启动与心跳都走这个池，慢服务器不会拖住启动）
+    io-threads: 4
+  # 外部触发（动态 URL / OpenAPI / MCP）的节点策略
+  # 外部触发允许的节点类型；不配置时使用代码默认值（全部安全节点）。配置为空表示全部拒绝。
+  # 引擎新增节点类型默认不在白名单内，需要显式加入后才能被外部触发。
+  # 该白名单是安全边界，保持 YAML；node-access / allowlist 可在管理台热改。
+  # allowed-node-types: [StartNode, EndNode, ...]
+  # 插件隔离模式与 worker 进程资源上限（启动期固定）
+  plugin:
+    # 隔离模式：process=每次调用启动独立 worker JVM（默认）；in-jvm=仅开发/测试
+    isolation: process
+    # 插件跨调用缓存根目录；执行器按插件和会话隔离子目录
+    cache-dir: "${RULE_DATA_DIR:E:/xj-rule}/plugin-cache"
+    # worker 进程资源上限：堆/元空间/输出大小/stderr 保留量/启动宽限
+    worker-max-heap-mb: 192
+    worker-max-metaspace-mb: 64
+    worker-max-output-kb: 10240
+    worker-stderr-kb: 4
+    worker-start-grace-seconds: 5
+    # 启动后探测一次 worker 是否可运行；worker-classpath 留空时自动识别 fat jar 并用 -jar 引导 worker
+    worker-probe: true
+    # worker-java: /path/to/java
+    # worker-classpath: 仅展开部署或插件需要额外 jar 时配置；配置后按 -cp 启动
+    # worker-classpath: /app/BOOT-INF/classes:/app/BOOT-INF/lib/*
+  # 知识库功能总开关（关闭后不加载 Embedding 模型、知识库服务、检索工具，适用于内存受限环境）
+  knowledge:
+    enabled: true
+    # 文档解析/向量化队列：按文档 id 升序（上传顺序）串行处理，避免多文档并发推理打满 CPU
+    processing:
+      # 空闲时轮询间隔；有任务时处理完一条立即继续
+      poll-interval-ms: 2000
+      # 处理线程数；默认 1，增大可提高吞吐但会叠加 CPU 峰值
+      concurrency: 1
+  # IM 通道（BotID/Secret 属于凭据，在管理台凭据里填）。
+  # 仅 ws-url 与 send-queue-size 属连接期冻结；其余时序参数（心跳/超时/重连/气泡窗口等）
+  # 已注册到配置表，可在管理台「IM 通道」分组热改
+  channel:
+    # 个人微信（腾讯 iLink 长轮询）。凭据只存扫码结果，不在此配置；启用后
+    # rule.egress.allowed-hosts 非空时必须包含 ilinkai.weixin.qq.com 与微信 CDN 域名
+    wechat:
+      # 默认接入地址；扫码确认返回的 baseurl 优先
+      base-url: https://ilinkai.weixin.qq.com
+      # 媒体下载地址由消息凭据构造；上传接口返回的完整地址优先
+      cdn-base-url: https://novac2c.cdn.weixin.qq.com/c2c
+      # 协议版本与 agent 标识参与服务端兼容性判断，改前先确认真机可用
+      channel-version: 3.0.0-beta-1
+      bot-agent: rule-engine/1.0
+      # 单条文本字符上限（平台限制未经真机确认，改小更保险）
+      max-text-chars: 4000
+      max-image-bytes: 10485760
+      max-file-bytes: 20971520
+      media-request-timeout-seconds: 60
+    wecom-aibot:
+      # 长连接地址；启用后 rule.egress.allowed-hosts 非空时必须包含该域名
+      ws-url: wss://openws.work.weixin.qq.com
+      # 心跳间隔（官方建议 30s）。订阅成功后勿反复请求，否则会触发频率限制；此处仅在库中无覆盖行时作为种子
+      heartbeat-seconds: 30
+
+# 服务端密钥与初始管理员（启动期；生产务必用环境变量覆盖默认值）
+service:
+  jwt-secret: "${RULE_JWT_SECRET:h2g24j#1asda2g2g24j#1asda2g24j#1asda}"
+  bootstrap-admin-account: "${RULE_BOOTSTRAP_ADMIN_ACCOUNT:superadmin}"
+  bootstrap-admin-password: "${RULE_BOOTSTRAP_ADMIN_PASSWORD:superadmin}"
+  demo-mode: ${RULE_DEMO_MODE:false}
+
+
+
+# Spring AI MCP Server
+spring.ai.mcp.server:
+  name: xj-rule-engine
+  version: 1.0.0
+  protocol: STREAMABLE
+
+# 本地 Embedding 模型（ONNX，异步初始化，首次使用时自动下载）
+spring.ai.embedding.transformer:
+  onnx:
+    model-uri: https://hf-mirror.com/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/resolve/main/onnx/model.onnx
+  tokenizer:
+    uri: https://hf-mirror.com/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/resolve/main/tokenizer.json
+    options:
+      padding: true
+      truncation: true
+  cache:
+    enabled: true
+    directory: "${RULE_MODEL_CACHE_DIR:E:/xj-rule/model-cache}"
+# 禁用 Spring AI Transformers 自动配置，由 EmbeddingService 手动管理生命周期
+spring.autoconfigure.exclude: org.springframework.ai.model.transformers.autoconfigure.TransformersEmbeddingModelAutoConfiguration

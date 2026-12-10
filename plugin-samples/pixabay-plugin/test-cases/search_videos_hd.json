@@ -1,0 +1,13 @@
+{
+  "name": "搜索高清视频",
+  "description": "搜索最小分辨率为1920x1080的高清视频",
+  "tool": "search_videos",
+  "args": {
+    "query": "ocean waves",
+    "min_width": 1920,
+    "min_height": 1080,
+    "category": "nature",
+    "editors_choice": true,
+    "per_page": 5
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "SiliconFlow 配置",
+  "properties": {
+    "apiKey": {
+      "type": "string",
+      "title": "API Key",
+      "secret": true,
+      "required": true,
+      "description": "SiliconFlow 控制台生成的密钥（形如 sk-xxxx）"
+    },
+    "baseUrl": {
+      "type": "string",
+      "title": "接口地址",
+      "default": "https://api.siliconflow.cn/v1/images/generations",
+      "format": "uri"
+    }
+  },
+  "required": ["apiKey"]
+}

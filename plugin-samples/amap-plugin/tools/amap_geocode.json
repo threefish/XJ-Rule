@@ -1,0 +1,25 @@
+{
+  "name": "amap_geocode",
+  "className": "cn.xjbpm.rule.plugin.amap.GeocodeTool",
+  "description": "高德地理编码：address → 经纬度（正地理编码），或 location（\"经度,纬度\"）→ 结构化地址（逆地理编码）。地址转坐标时传 address，可选 city 提高精度；坐标转地址时只传 location。返回坐标为 GCJ-02 体系。",
+  "properties": {
+    "address": {
+      "type": "string",
+      "description": "结构化地址，如「北京市朝阳区阜通东大街6号」。与 location 二选一"
+    },
+    "location": {
+      "type": "string",
+      "description": "经纬度，格式 \"经度,纬度\"，如 116.481488,39.990464。与 address 二选一"
+    },
+    "city": {
+      "type": "string",
+      "description": "城市名或 citycode，仅在 address 转坐标时生效，用于缩小范围"
+    },
+    "radius": {
+      "type": "integer",
+      "description": "逆地理编码的搜索半径（米），0-3000，默认 1000",
+      "default": 1000
+    }
+  },
+  "required": []
+}

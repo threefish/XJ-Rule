@@ -1,0 +1,18 @@
+[
+  {
+    "name": "美元兑人民币/欧元/日元",
+    "input": {
+      "base": "USD",
+      "symbols": "CNY,EUR,JPY",
+      "amount": 100
+    }
+  },
+  {
+    "name": "人民币兑美元",
+    "input": {
+      "base": "CNY",
+      "symbols": "USD",
+      "amount": 1000
+    }
+  }
+]

@@ -1,0 +1,1870 @@
+{
+  "nodes": [
+    {
+      "id": "001",
+      "type": "RuleSetNode",
+      "x": 674,
+      "y": 86,
+      "properties": {
+        "name": "规则集",
+        "tag": "A6",
+        "ruleSet": [
+          {
+            "name": "计算个人所得税",
+            "type": "LOOP",
+            "ruleActions": [
+              {
+                "key": "22e509e0-84ed-4f73-a5b6-9020e46f7db7",
+                "whenRule": {
+                  "rules": [
+                    {
+                      "key": "rule_76ab988c-85ef-4bad-afb6-f348279e0730",
+                      "assignmentType": "FIXED",
+                      "ruleType": "rule",
+                      "combinator": "AND",
+                      "name": "循环对象.税前收入",
+                      "root": false,
+                      "field": "循环对象.税前收入",
+                      "value": 5000,
+                      "varType": "number",
+                      "operator": ">",
+                      "descript": ""
+                    }
+                  ],
+                  "combinator": "AND",
+                  "ruleType": "rule",
+                  "root": true,
+                  "key": "aa0c887f-79f7-4842-a023-ac6f960df80c",
+                  "assignmentType": "FIXED"
+                },
+                "thenActions": [
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.累计收入",
+                    "expressionValue": "循环对象.税前收入 + 年累计.税前收入",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "194f3d76-45d2-4cbc-9e03-0def8e3fec6d"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.累计减除费用",
+                    "expressionValue": "循环对象.专项附加扣除及其他扣除 + 循环对象.个税起征点 + 年累计.减除费用",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "05c07d7a-9b19-49b8-a939-0e7c08a5b006"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.累计社保公积金费用",
+                    "expressionValue": "循环对象.社保 + 循环对象.公积金 + 年累计.社保公积金费用",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "f512acbc-bf04-4e9f-91aa-9fdcd34f1c86"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.税前收入",
+                    "fieldValue": "循环对象.累计收入",
+                    "values": [],
+                    "assignmentType": "VAR",
+                    "key": "61a5e20a-b768-44ad-bad8-5ba63f4cf76f"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.减除费用",
+                    "fieldValue": "循环对象.累计减除费用",
+                    "values": [],
+                    "assignmentType": "VAR",
+                    "key": "f746e830-08bb-4530-8ebe-7b781def687f"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.社保公积金费用",
+                    "fieldValue": "循环对象.累计社保公积金费用",
+                    "values": [],
+                    "assignmentType": "VAR",
+                    "key": "b88725b0-6dcb-4385-9f24-e0f2dba0ae87"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.累计预扣预缴应纳税所得额",
+                    "expressionValue": "循环对象.累计收入 - 循环对象.累计减除费用 - 循环对象.累计社保公积金费用",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "3087bbac-cd92-440b-9bce-f1aa5f38e866"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.适用税率",
+                    "expressionValue": "GET_INCOME_TAX_RATE(循环对象.累计预扣预缴应纳税所得额)",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "f000a68e-4869-4a9f-b9c6-57f68c50ba7f"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.适用速算扣除数",
+                    "expressionValue": "GET_FAST_DEDUCTION (循环对象.累计预扣预缴应纳税所得额)",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "283fdd45-8721-4836-8d5b-a32a9c1b3f8b"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.累计应纳税额",
+                    "expressionValue": "循环对象.累计预扣预缴应纳税所得额 * (循环对象.适用税率/100) - 循环对象.适用速算扣除数",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "fba36873-9769-4a9d-9442-e4a9c167f329"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.应纳税额",
+                    "expressionValue": "循环对象.累计应纳税额 + 年累计.应纳税额",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "7ffa852c-a387-4dfe-b8af-00e8b8834914"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.应付税款",
+                    "fieldValue": "年累计.应付税款",
+                    "expressionValue": "循环对象.累计应纳税额 - 年累计.应付税款",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "8b0b53ab-3c43-4c1f-a275-e642ac1f1915"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.应付税款",
+                    "fieldValue": "循环对象.累计应纳税额",
+                    "values": [],
+                    "assignmentType": "VAR",
+                    "key": "0935b145-2e91-44c3-89f6-ffebc2708351"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "循环对象.税后收入",
+                    "expressionValue": "循环对象.税前收入 - 循环对象.社保 - 循环对象.公积金 - 循环对象.应付税款",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "35b02ce6-92f6-4421-bc15-4fc9bd012ec8"
+                  },
+                  {
+                    "type": "ASSIGNMENT",
+                    "left": "年累计.税后收入",
+                    "expressionValue": "循环对象.税后收入 + 年累计.税后收入",
+                    "values": [],
+                    "assignmentType": "CALC",
+                    "key": "c6887a05-f644-4320-ad49-ac06ee4e310e"
+                  }
+                ],
+                "otherwiseActions": []
+              }
+            ],
+            "loopVariableName": "月薪",
+            "key": "5bd7ab2d-8e60-4afc-8b2d-6c0ea38154ad"
+          }
+        ],
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 674,
+        "y": 86,
+        "value": "计算个人所得税"
+      }
+    },
+    {
+      "id": "002",
+      "type": "StartNode",
+      "x": 392,
+      "y": 219,
+      "properties": {
+        "name": "开始",
+        "tag": "A1",
+        "width": 44,
+        "height": 44,
+        "triggerMode": "SCHEDULED",
+        "triggers": [
+          {
+            "unit": "MINUTES",
+            "intervalValue": 5
+          }
+        ],
+        "requestParams": "{\r\n  \"year\": {\r\n    \"preTaxIncome\": 1,\r\n    \"afterTaxIncome\": 0,\r\n    \"cumulativeDeductions\": 0,\r\n    \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n    \"cumulativeTaxPayable\": 0,\r\n    \"taxPayable\": 0\r\n  },\r\n  \"salaryDetails\": [\r\n    {\r\n      \"month\": 1,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 2,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 3,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 4,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 5,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 6,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 7,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 8,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 9,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 10,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 11,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    },\r\n    {\r\n      \"month\": 12,\r\n      \"preTaxIncome\": 16372.6891,\r\n      \"afterTaxIncome\": 0,\r\n      \"taxThreshold\": 5000,\r\n      \"specialAdditionalAndOtherDeduct\": 1000,\r\n      \"socialSecurity\": 700,\r\n      \"providentFund\": 100,\r\n      \"cumulativeIncome\": 0,\r\n      \"cumulativeDeductions\": 0,\r\n      \"cumulativeSocialSecurityAndProvidentFund\": 0,\r\n      \"cumulativeWithholdingTaxableIncome\": 0,\r\n      \"cumulativeTaxPayable\": 0,\r\n      \"applicableTaxRate\": 0,\r\n      \"applicableQuickDeduction\": 0,\r\n      \"taxPayable\": 0\r\n    }\r\n  ],\r\n  \"user\": {\r\n    \"name\": \"张三\",\r\n    \"age\": 18,\r\n    \"gender\": \"男\",\r\n    \"occupation\": \"IT\",\r\n    \"monthlyIncome\": 30000,\r\n    \"monthlyExpenses\": 15000,\r\n    \"savingsBalance\": 100000,\r\n    \"totalDebt\": 200000,\r\n    \"familyStatus\": \"平稳\",\r\n    \"educationLevel\": \"本科\",\r\n    \"healthStatus\": \"健康\",\r\n    \"retirementPlan\": \"无\",\r\n    \"expenseManagement\": \"良好\",\r\n    \"assessmentTime\": \"\",\r\n    \"assessmentResult\": \"\"\r\n  }\r\n}"
+      },
+      "text": {
+        "x": 392,
+        "y": 219,
+        "value": "开始"
+      }
+    },
+    {
+      "id": "004",
+      "type": "EndNode",
+      "x": 1294,
+      "y": 217,
+      "properties": {
+        "name": "结束",
+        "tag": "A2",
+        "width": 44,
+        "height": 44
+      },
+      "text": {
+        "x": 1294,
+        "y": 217,
+        "value": "结束"
+      }
+    },
+    {
+      "id": "009",
+      "type": "ScoringCardNode",
+      "x": 681,
+      "y": 217,
+      "properties": {
+        "name": "评分卡",
+        "tag": "A8",
+        "dataList": [
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "男",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 18,
+                    "valueEnd": 30,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 100,
+            "weight": 0,
+            "rowKey": "013b884b-994e-4028-8fe4-8d9b75ed5d0a"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "男",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 31,
+                    "valueEnd": 40,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 80,
+            "weight": 0,
+            "rowKey": "d477846b-59a1-48fd-ad6e-19924d11fa42"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "男",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 41,
+                    "valueEnd": 60,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 60,
+            "weight": 0,
+            "rowKey": "bc445a14-c027-429d-a25b-9668e8d99b4d"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "男",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.职业",
+                    "root": false,
+                    "field": "用户.职业",
+                    "value": "IT",
+                    "varType": "string",
+                    "operator": "=",
+                    "valueStart": 41,
+                    "valueEnd": 60,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 50,
+            "weight": 0,
+            "rowKey": "f3189330-20c7-4c41-aea9-ed4ee7deb3c8"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "女",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 18,
+                    "valueEnd": 30,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 90,
+            "weight": 0,
+            "rowKey": "45e524d1-456b-4473-afa4-c863044e852e"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "女",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 31,
+                    "valueEnd": 40,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 70,
+            "weight": 0,
+            "rowKey": "80af3c69-313b-45c0-90b8-7c66e401a3c9"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "女",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.年龄",
+                    "root": false,
+                    "field": "用户.年龄",
+                    "varType": "number",
+                    "operator": "between",
+                    "valueStart": 41,
+                    "valueEnd": 60,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 50,
+            "weight": 0,
+            "rowKey": "a19be80d-2b58-4741-8256-6061cdf6dd1c"
+          },
+          {
+            "conditionColumns": [
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_aebbccd7-e180-438c-a0c8-331265867fca",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.性别",
+                    "root": false,
+                    "field": "用户.性别",
+                    "value": "女",
+                    "varType": "string",
+                    "operator": "=",
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2785b667-ff4c-4839-9ae2-860478b5e921",
+                "assignmentType": "FIXED"
+              },
+              {
+                "descript": "未设置条件",
+                "rules": [
+                  {
+                    "key": "rule_cabaa7de-d762-4026-adac-c4f7e2dcf0c3",
+                    "assignmentType": "FIXED",
+                    "ruleType": "rule",
+                    "combinator": "AND",
+                    "name": "用户.职业",
+                    "root": false,
+                    "field": "用户.职业",
+                    "value": "IT",
+                    "varType": "string",
+                    "operator": "=",
+                    "valueStart": 41,
+                    "valueEnd": 60,
+                    "descript": ""
+                  }
+                ],
+                "combinator": "AND",
+                "ruleType": "rule",
+                "root": true,
+                "key": "2cd7d711-4594-4b64-a42c-0ebdef485e3d",
+                "assignmentType": "FIXED"
+              }
+            ],
+            "score": 50,
+            "weight": 0,
+            "rowKey": "18a9861e-6859-4236-86a2-05cf524a373e"
+          }
+        ],
+        "conditionColumns": [
+          "性别",
+          "年龄"
+        ],
+        "weights": [
+          {
+            "weight": 100,
+            "start": 1,
+            "end": 3
+          },
+          {
+            "weight": 100,
+            "start": 4,
+            "end": 4
+          },
+          {
+            "weight": 100,
+            "start": 5,
+            "end": 7
+          },
+          {
+            "weight": 100,
+            "start": 8,
+            "end": 8
+          }
+        ],
+        "scoringCalcMethod": "SUM_WEIGHT",
+        "assignmentFiled": "用户.评估结果",
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 681,
+        "y": 217,
+        "value": "评分卡"
+      }
+    },
+    {
+      "id": "007",
+      "type": "DecisionTablesNode",
+      "x": 686,
+      "y": 324,
+      "properties": {
+        "name": "决策表",
+        "tag": "A9",
+        "tableRows": [
+          {
+            "conditionColumns": [
+              {
+                "label": "年龄",
+                "rule": {
+                  "descript": "",
+                  "rules": [
+                    {
+                      "key": "rule_f4b3f612-f07d-4782-843a-b89e159d3354",
+                      "assignmentType": "FIXED",
+                      "ruleType": "rule",
+                      "combinator": "AND",
+                      "name": "用户.年龄",
+                      "root": false,
+                      "field": "用户.年龄",
+                      "varType": "number",
+                      "operator": "between",
+                      "valueStart": 0,
+                      "valueEnd": 18,
+                      "descript": ""
+                    }
+                  ],
+                  "combinator": "AND",
+                  "ruleType": "rule",
+                  "root": true,
+                  "key": "3fec400e-e7ff-4a57-82a1-ef6ab154e9bd",
+                  "assignmentType": "FIXED"
+                }
+              }
+            ],
+            "assignColumns": [
+              {
+                "label": "",
+                "name": "用户.教育程度",
+                "expression": "高中"
+              }
+            ],
+            "score": 0,
+            "rowKey": "0b54de96-1b15-4334-8215-97e3b0ae3d34"
+          },
+          {
+            "conditionColumns": [
+              {
+                "label": "年龄",
+                "rule": {
+                  "descript": "",
+                  "rules": [
+                    {
+                      "key": "rule_0716e652-e92f-442c-bb56-55e0240d6e61",
+                      "assignmentType": "FIXED",
+                      "ruleType": "rule",
+                      "combinator": "AND",
+                      "name": "用户.年龄",
+                      "root": false,
+                      "field": "用户.年龄",
+                      "varType": "number",
+                      "operator": "between",
+                      "valueStart": 19,
+                      "valueEnd": 30,
+                      "descript": ""
+                    }
+                  ],
+                  "combinator": "AND",
+                  "ruleType": "rule",
+                  "root": true,
+                  "key": "ae4f257e-d5ee-4d17-b076-1af8f518a592",
+                  "assignmentType": "FIXED"
+                }
+              }
+            ],
+            "assignColumns": [
+              {
+                "label": "",
+                "name": "用户.教育程度",
+                "expression": "本科"
+              }
+            ],
+            "score": 0,
+            "rowKey": "f92e3a81-c910-4871-9940-0c9438cf7e70"
+          }
+        ],
+        "conditionColumns": [
+          "年龄"
+        ],
+        "assignColumns": [
+          "用户.教育程度"
+        ],
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 686,
+        "y": 324,
+        "value": "决策表"
+      }
+    },
+    {
+      "id": "003",
+      "type": "ParallelGatewayNode",
+      "x": 500,
+      "y": 220,
+      "properties": {
+        "name": "并行网关",
+        "tag": "A4",
+        "width": 50,
+        "height": 50
+      },
+      "text": {
+        "x": 500,
+        "y": 260,
+        "value": "003"
+      }
+    },
+    {
+      "id": "011",
+      "type": "InclusiveGatewayNode",
+      "x": 1180,
+      "y": 217,
+      "properties": {
+        "name": "包容网关",
+        "tag": "A5",
+        "width": 50,
+        "height": 50
+      },
+      "text": {
+        "x": 1180,
+        "y": 257,
+        "value": "011"
+      }
+    },
+    {
+      "id": "013",
+      "type": "ParallelGatewayNode",
+      "x": 868,
+      "y": 86,
+      "properties": {
+        "name": "并行网关",
+        "tag": "A4",
+        "width": 50,
+        "height": 50
+      },
+      "text": {
+        "x": 868,
+        "y": 126,
+        "value": "013"
+      }
+    },
+    {
+      "id": "017",
+      "type": "InclusiveGatewayNode",
+      "x": 1178,
+      "y": 86,
+      "properties": {
+        "name": "包容网关",
+        "tag": "A5",
+        "width": 50,
+        "height": 50
+      },
+      "text": {
+        "x": 1178,
+        "y": 126,
+        "value": "017"
+      }
+    },
+    {
+      "id": "018",
+      "type": "RuleSetNode",
+      "x": 1009,
+      "y": 31,
+      "properties": {
+        "name": "规则集",
+        "tag": "A6",
+        "ruleSet": [],
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 1009,
+        "y": 31,
+        "value": "规则集"
+      }
+    },
+    {
+      "id": "019",
+      "type": "RuleSetNode",
+      "x": 1020,
+      "y": 141,
+      "properties": {
+        "name": "规则集",
+        "tag": "A6",
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 1020,
+        "y": 141,
+        "value": "规则集"
+      }
+    },
+    {
+      "id": "026",
+      "type": "FunctionNode",
+      "x": 967,
+      "y": 324,
+      "properties": {
+        "name": "脚本函数",
+        "tag": "A13",
+        "scriptType": "aviator",
+        "scriptContent": "1+1",
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 967,
+        "y": 324,
+        "value": "脚本函数"
+      }
+    },
+    {
+      "id": "012",
+      "type": "DelayWaitNode",
+      "x": 943,
+      "y": 217,
+      "properties": {
+        "name": "延时等待",
+        "tag": "A10",
+        "delayTime": 1,
+        "width": 150,
+        "height": 50
+      },
+      "text": {
+        "x": 943,
+        "y": 217,
+        "value": "延时等待"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "005",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "002",
+      "targetNodeId": "003",
+      "startPoint": {
+        "x": 414,
+        "y": 219
+      },
+      "endPoint": {
+        "x": 475,
+        "y": 220
+      },
+      "text": {
+        "x": 430,
+        "y": 219,
+        "value": "005"
+      },
+      "pointsList": [
+        {
+          "x": 414,
+          "y": 219
+        },
+        {
+          "x": 444.5,
+          "y": 219
+        },
+        {
+          "x": 444.5,
+          "y": 220
+        },
+        {
+          "x": 475,
+          "y": 220
+        }
+      ]
+    },
+    {
+      "id": "006",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "003",
+      "targetNodeId": "001",
+      "startPoint": {
+        "x": 499,
+        "y": 195
+      },
+      "endPoint": {
+        "x": 599,
+        "y": 89
+      },
+      "text": {
+        "x": 499,
+        "y": 89,
+        "value": "006"
+      },
+      "pointsList": [
+        {
+          "x": 499,
+          "y": 195
+        },
+        {
+          "x": 499,
+          "y": 89
+        },
+        {
+          "x": 599,
+          "y": 89
+        }
+      ]
+    },
+    {
+      "id": "008",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "003",
+      "targetNodeId": "009",
+      "startPoint": {
+        "x": 525,
+        "y": 221
+      },
+      "endPoint": {
+        "x": 606,
+        "y": 221
+      },
+      "text": {
+        "x": 565.5,
+        "y": 221,
+        "value": "008"
+      },
+      "pointsList": [
+        {
+          "x": 525,
+          "y": 221
+        },
+        {
+          "x": 606,
+          "y": 221
+        }
+      ]
+    },
+    {
+      "id": "010",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "003",
+      "targetNodeId": "007",
+      "startPoint": {
+        "x": 500,
+        "y": 245
+      },
+      "endPoint": {
+        "x": 611,
+        "y": 324
+      },
+      "text": {
+        "x": 555.5,
+        "y": 324,
+        "value": "010"
+      },
+      "pointsList": [
+        {
+          "x": 500,
+          "y": 245
+        },
+        {
+          "x": 500,
+          "y": 324
+        },
+        {
+          "x": 611,
+          "y": 324
+        }
+      ]
+    },
+    {
+      "id": "015",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "011",
+      "targetNodeId": "004",
+      "startPoint": {
+        "x": 1205,
+        "y": 217
+      },
+      "endPoint": {
+        "x": 1272,
+        "y": 217
+      },
+      "text": {
+        "x": 1239.25,
+        "y": 217,
+        "value": "015"
+      },
+      "pointsList": [
+        {
+          "x": 1205,
+          "y": 217
+        },
+        {
+          "x": 1272,
+          "y": 217
+        }
+      ]
+    },
+    {
+      "id": "020",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "013",
+      "targetNodeId": "018",
+      "startPoint": {
+        "x": 867,
+        "y": 61
+      },
+      "endPoint": {
+        "x": 934,
+        "y": 31
+      },
+      "text": {
+        "x": 885.5,
+        "y": 31,
+        "value": "020"
+      },
+      "pointsList": [
+        {
+          "x": 867,
+          "y": 61
+        },
+        {
+          "x": 867,
+          "y": 31
+        },
+        {
+          "x": 904,
+          "y": 31
+        },
+        {
+          "x": 904,
+          "y": 31
+        },
+        {
+          "x": 934,
+          "y": 31
+        }
+      ]
+    },
+    {
+      "id": "021",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "013",
+      "targetNodeId": "019",
+      "startPoint": {
+        "x": 869,
+        "y": 111
+      },
+      "endPoint": {
+        "x": 945,
+        "y": 141
+      },
+      "text": {
+        "x": 892,
+        "y": 141,
+        "value": "021"
+      },
+      "pointsList": [
+        {
+          "x": 869,
+          "y": 111
+        },
+        {
+          "x": 869,
+          "y": 141
+        },
+        {
+          "x": 915,
+          "y": 141
+        },
+        {
+          "x": 915,
+          "y": 141
+        },
+        {
+          "x": 945,
+          "y": 141
+        }
+      ]
+    },
+    {
+      "id": "022",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "018",
+      "targetNodeId": "017",
+      "startPoint": {
+        "x": 1074,
+        "y": 31
+      },
+      "endPoint": {
+        "x": 1178,
+        "y": 61
+      },
+      "text": {
+        "x": 1126,
+        "y": 31,
+        "value": "022"
+      },
+      "pointsList": [
+        {
+          "x": 1074,
+          "y": 31
+        },
+        {
+          "x": 1178,
+          "y": 31
+        },
+        {
+          "x": 1178,
+          "y": 61
+        }
+      ]
+    },
+    {
+      "id": "023",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "019",
+      "targetNodeId": "017",
+      "startPoint": {
+        "x": 1085,
+        "y": 141
+      },
+      "endPoint": {
+        "x": 1178,
+        "y": 111
+      },
+      "text": {
+        "x": 1151.5,
+        "y": 141,
+        "value": "023"
+      },
+      "pointsList": [
+        {
+          "x": 1085,
+          "y": 141
+        },
+        {
+          "x": 1125,
+          "y": 141
+        },
+        {
+          "x": 1125,
+          "y": 141
+        },
+        {
+          "x": 1178,
+          "y": 141
+        },
+        {
+          "x": 1178,
+          "y": 111
+        }
+      ]
+    },
+    {
+      "id": "024",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "017",
+      "targetNodeId": "011",
+      "startPoint": {
+        "x": 1203,
+        "y": 86
+      },
+      "endPoint": {
+        "x": 1180,
+        "y": 192
+      },
+      "text": {
+        "x": 1218,
+        "y": 86,
+        "value": "024"
+      },
+      "pointsList": [
+        {
+          "x": 1203,
+          "y": 86
+        },
+        {
+          "x": 1233,
+          "y": 86
+        },
+        {
+          "x": 1233,
+          "y": 162
+        },
+        {
+          "x": 1180,
+          "y": 162
+        },
+        {
+          "x": 1180,
+          "y": 192
+        }
+      ]
+    },
+    {
+      "id": "016",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "001",
+      "targetNodeId": "013",
+      "startPoint": {
+        "x": 749,
+        "y": 86
+      },
+      "endPoint": {
+        "x": 843,
+        "y": 86
+      },
+      "text": {
+        "x": 796,
+        "y": 86,
+        "value": "016"
+      },
+      "pointsList": [
+        {
+          "x": 749,
+          "y": 86
+        },
+        {
+          "x": 843,
+          "y": 86
+        }
+      ]
+    },
+    {
+      "id": "014",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "007",
+      "targetNodeId": "026",
+      "startPoint": {
+        "x": 761,
+        "y": 324
+      },
+      "endPoint": {
+        "x": 892,
+        "y": 324
+      },
+      "text": {
+        "x": 826.5,
+        "y": 324,
+        "value": "014"
+      },
+      "pointsList": [
+        {
+          "x": 761,
+          "y": 324
+        },
+        {
+          "x": 892,
+          "y": 324
+        }
+      ]
+    },
+    {
+      "id": "025",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "026",
+      "targetNodeId": "011",
+      "startPoint": {
+        "x": 1042,
+        "y": 324
+      },
+      "endPoint": {
+        "x": 1180,
+        "y": 242
+      },
+      "text": {
+        "x": 1111,
+        "y": 324,
+        "value": "025"
+      },
+      "pointsList": [
+        {
+          "x": 1042,
+          "y": 324
+        },
+        {
+          "x": 1180,
+          "y": 324
+        },
+        {
+          "x": 1180,
+          "y": 242
+        }
+      ]
+    },
+    {
+      "id": "027",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "009",
+      "targetNodeId": "012",
+      "startPoint": {
+        "x": 756,
+        "y": 217
+      },
+      "endPoint": {
+        "x": 868,
+        "y": 217
+      },
+      "text": {
+        "x": 812,
+        "y": 217,
+        "value": "027"
+      },
+      "pointsList": [
+        {
+          "x": 756,
+          "y": 217
+        },
+        {
+          "x": 868,
+          "y": 217
+        }
+      ]
+    },
+    {
+      "id": "028",
+      "type": "SequenceConnNode",
+      "properties": {},
+      "sourceNodeId": "012",
+      "targetNodeId": "011",
+      "startPoint": {
+        "x": 1018,
+        "y": 217
+      },
+      "endPoint": {
+        "x": 1155,
+        "y": 217
+      },
+      "text": {
+        "x": 1086.5,
+        "y": 217,
+        "value": "028"
+      },
+      "pointsList": [
+        {
+          "x": 1018,
+          "y": 217
+        },
+        {
+          "x": 1155,
+          "y": 217
+        }
+      ]
+    }
+  ],
+  "businessObjectModels": [
+    {
+      "value": "year",
+      "type": "object",
+      "required": true,
+      "label": "年累计",
+      "descript": "",
+      "response": true,
+      "children": [
+        {
+          "value": "preTaxIncome",
+          "type": "number",
+          "required": true,
+          "label": "税前收入",
+          "descript": "",
+          "children": [],
+          "key": "719c433e-23ff-42b4-b340-cf6c297d9359",
+          "response": true
+        },
+        {
+          "value": "afterTaxIncome",
+          "type": "number",
+          "required": true,
+          "label": "税后收入",
+          "descript": "",
+          "children": [],
+          "key": "598dd649-afb9-453f-8eba-cb24192ab725",
+          "response": true
+        },
+        {
+          "value": "cumulativeDeductions",
+          "type": "number",
+          "required": true,
+          "label": "减除费用",
+          "descript": "",
+          "children": [],
+          "key": "d9e59597-5933-4693-9a5c-b4eb009e72a3",
+          "response": true
+        },
+        {
+          "value": "cumulativeSocialSecurityAndProvidentFund",
+          "type": "number",
+          "required": true,
+          "label": "社保公积金费用",
+          "descript": "",
+          "children": [],
+          "key": "1207ecac-a50d-4605-9441-e886c6a92239",
+          "response": true
+        },
+        {
+          "value": "cumulativeTaxPayable",
+          "type": "number",
+          "required": true,
+          "label": "应纳税额",
+          "descript": "",
+          "children": [],
+          "key": "49f793c7-d1b5-4432-9f3c-392c7e68a310",
+          "response": true
+        },
+        {
+          "value": "taxPayable",
+          "type": "number",
+          "required": true,
+          "label": "应付税款",
+          "descript": "",
+          "children": [],
+          "key": "6a581379-2332-48e4-99d4-d09294a46daf",
+          "response": true
+        }
+      ],
+      "key": "5bcda6ba-cf9c-484c-82ed-c27d39885774"
+    },
+    {
+      "value": "salaryDetails",
+      "type": "list",
+      "required": true,
+      "label": "月薪",
+      "descript": "",
+      "children": [
+        {
+          "value": "month",
+          "type": "number",
+          "required": true,
+          "label": "月份",
+          "descript": "",
+          "children": [],
+          "key": "456bc84b-f1ee-42ef-b4e9-4955d83a3a49",
+          "response": true
+        },
+        {
+          "value": "preTaxIncome",
+          "type": "number",
+          "required": true,
+          "label": "税前收入",
+          "descript": "",
+          "children": [],
+          "key": "154ac1a8-f09a-43c1-be2f-471af8049e86",
+          "response": true
+        },
+        {
+          "value": "afterTaxIncome",
+          "type": "number",
+          "required": true,
+          "label": "税后收入",
+          "descript": "",
+          "children": [],
+          "key": "3a41a045-1a9b-4175-9f24-18b01c388c76",
+          "response": true
+        },
+        {
+          "value": "taxThreshold",
+          "type": "number",
+          "required": true,
+          "label": "个税起征点",
+          "descript": "",
+          "children": [],
+          "key": "1b6bcc37-e3d3-43a3-b2be-dd37efe2df77",
+          "response": true
+        },
+        {
+          "value": "specialAdditionalAndOtherDeduct",
+          "type": "number",
+          "required": true,
+          "label": "专项附加扣除及其他扣除",
+          "descript": "",
+          "children": [],
+          "key": "d7715f5e-bd8f-4cc2-bfe5-ed3321d210f6",
+          "response": true
+        },
+        {
+          "value": "socialSecurity",
+          "type": "number",
+          "required": true,
+          "label": "社保",
+          "descript": "",
+          "children": [],
+          "key": "c76d9ed1-1897-44c6-98a1-eb1a0c67e9a3",
+          "response": true
+        },
+        {
+          "value": "providentFund",
+          "type": "number",
+          "required": true,
+          "label": "公积金",
+          "descript": "",
+          "children": [],
+          "key": "88759218-2e04-4237-b32b-532a854be8e4",
+          "response": true
+        },
+        {
+          "value": "cumulativeIncome",
+          "type": "number",
+          "required": true,
+          "label": "累计收入",
+          "descript": "",
+          "children": [],
+          "key": "1a157568-b349-491b-a971-d0e8aca01594",
+          "response": true
+        },
+        {
+          "value": "cumulativeDeductions",
+          "type": "number",
+          "required": true,
+          "label": "累计减除费用",
+          "descript": "",
+          "children": [],
+          "key": "0affac42-676a-4528-86a1-e12d3add5038",
+          "response": true
+        },
+        {
+          "value": "cumulativeSocialSecurityAndProvidentFund",
+          "type": "number",
+          "required": true,
+          "label": "累计社保公积金费用",
+          "descript": "",
+          "children": [],
+          "key": "c45b6e41-4f09-48b7-9a9c-45e339d5936f",
+          "response": true
+        },
+        {
+          "value": "cumulativeWithholdingTaxableIncome",
+          "type": "number",
+          "required": true,
+          "label": "累计预扣预缴应纳税所得额",
+          "descript": "",
+          "children": [],
+          "key": "07dc2ade-94ab-490e-8795-7694137d5f11",
+          "response": true
+        },
+        {
+          "value": "cumulativeTaxPayable",
+          "type": "number",
+          "required": true,
+          "label": "累计应纳税额",
+          "descript": "",
+          "children": [],
+          "key": "ef7d3ea0-3c2b-4a73-bd9c-168c028a2936",
+          "response": true
+        },
+        {
+          "value": "applicableTaxRate",
+          "type": "number",
+          "required": true,
+          "label": "适用税率",
+          "descript": "",
+          "children": [],
+          "key": "316dca2a-6404-4a22-a6cb-2880842270f1",
+          "response": true
+        },
+        {
+          "value": "applicableQuickDeduction",
+          "type": "number",
+          "required": true,
+          "label": "适用速算扣除数",
+          "descript": "",
+          "children": [],
+          "key": "f8e85657-ca26-4867-b6c7-3a2f3772b9b1",
+          "response": true
+        },
+        {
+          "value": "taxPayable",
+          "type": "number",
+          "required": true,
+          "label": "应付税款",
+          "descript": "",
+          "children": [],
+          "key": "dd6eaa70-b660-4127-8560-8e84e2568a8e",
+          "response": true
+        }
+      ],
+      "key": "6ac2fba5-a6e1-4b8a-a9b0-ec65c5bcb5c2",
+      "response": true
+    },
+    {
+      "value": "user",
+      "type": "object",
+      "required": false,
+      "label": "用户",
+      "descript": "",
+      "children": [
+        {
+          "value": "name",
+          "type": "string",
+          "required": true,
+          "label": "姓名",
+          "descript": "",
+          "children": [],
+          "key": "dd6eaa70-b660-4127-8560-8e84e2568a8e",
+          "response": true
+        },
+        {
+          "value": "age",
+          "type": "number",
+          "required": true,
+          "label": "年龄",
+          "descript": "",
+          "children": [],
+          "key": "4a9a6289-61ac-4c6b-b5c9-5dfc7d2ecb54",
+          "response": true
+        },
+        {
+          "value": "gender",
+          "type": "string",
+          "required": true,
+          "label": "性别",
+          "descript": "",
+          "children": [],
+          "key": "d7e7d0c3-b8c1-43a3-8e92-58d0d1eb1a1f",
+          "response": true
+        },
+        {
+          "value": "occupation",
+          "type": "string",
+          "required": true,
+          "label": "职业",
+          "descript": "",
+          "children": [],
+          "key": "9a8c28d6-0c5e-4f6b-9b12-0dfb1c5ad1f8",
+          "response": true
+        },
+        {
+          "value": "monthlyIncome",
+          "type": "number",
+          "required": false,
+          "label": "月收入",
+          "descript": "",
+          "children": [],
+          "key": "67b42f77-9c3e-4ac7-a6a5-6a90e2d6e48f",
+          "response": true
+        },
+        {
+          "value": "monthlyExpenses",
+          "type": "number",
+          "required": false,
+          "label": "月支出",
+          "descript": "",
+          "children": [],
+          "key": "5c7a45eb-bbe2-4d5b-bf7f-d931c0a5d96a",
+          "response": true
+        },
+        {
+          "value": "savingsBalance",
+          "type": "number",
+          "required": false,
+          "label": "储蓄余额",
+          "descript": "",
+          "children": [],
+          "key": "aa8b3483-65c4-44e0-a38e-34bb4be15944",
+          "response": true
+        },
+        {
+          "value": "totalDebt",
+          "type": "number",
+          "required": false,
+          "label": "负债总额",
+          "descript": "",
+          "children": [],
+          "key": "3e5b84c9-3957-42e7-9ed3-176f599ceac7",
+          "response": true
+        },
+        {
+          "value": "familyStatus",
+          "type": "string",
+          "required": false,
+          "label": "家庭状况",
+          "descript": "",
+          "children": [],
+          "key": "936b17f1-7752-48af-9cb3-305c1685b16a",
+          "response": true
+        },
+        {
+          "value": "educationLevel",
+          "type": "string",
+          "required": false,
+          "label": "教育程度",
+          "descript": "",
+          "children": [],
+          "key": "e4ec0ecf-5795-4dbd-b08e-5929e1174b18",
+          "response": true
+        },
+        {
+          "value": "healthStatus",
+          "type": "string",
+          "required": false,
+          "label": "健康状况",
+          "descript": "",
+          "children": [],
+          "key": "5d0c22e2-bcfb-42e4-91b9-98e6f5d78b18",
+          "response": true
+        },
+        {
+          "value": "retirementPlan",
+          "type": "string",
+          "required": false,
+          "label": "退休计划",
+          "descript": "",
+          "children": [],
+          "key": "02ff5f4d-aa2a-4e9a-9374-9ab978f1e3f2",
+          "response": true
+        },
+        {
+          "value": "expenseManagement",
+          "type": "string",
+          "required": false,
+          "label": "支出管理能力",
+          "descript": "",
+          "children": [],
+          "key": "9ebcb1ea-0d6a-4f2a-a699-cfe5ca3c731a",
+          "response": true
+        },
+        {
+          "value": "assessmentTime",
+          "type": "string",
+          "required": false,
+          "label": "评估时间",
+          "descript": "",
+          "children": [],
+          "key": "827ef3b5-d6ef-4e5e-a0d3-5ff0061a4c04",
+          "response": true
+        },
+        {
+          "value": "assessmentResult",
+          "type": "string",
+          "required": false,
+          "label": "评估结果",
+          "descript": "",
+          "children": [],
+          "key": "3cfdd37b-39e2-40e0-aa16-96ec12b335cc",
+          "response": true
+        }
+      ],
+      "key": "a078afa9-3ad3-46ac-a55e-abe0e9e12b3c",
+      "response": true
+    }
+  ],
+  "key": "122222",
+  "name": "个人所得税计算123",
+  "description": "个人所得税计算"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "北京未来三天天气",
+    "input": {
+      "location": "北京",
+      "days": 3
+    }
+  },
+  {
+    "name": "东京英文天气 + 空气质量",
+    "input": {
+      "location": "Tokyo",
+      "days": 2,
+      "language": "en",
+      "include_air_quality": true
+    }
+  },
+  {
+    "name": "经纬度查询",
+    "input": {
+      "latitude": 31.2304,
+      "longitude": 121.4737,
+      "days": 1
+    }
+  }
+]

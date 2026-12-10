@@ -1,0 +1,116 @@
+{
+  "name": "webdav",
+  "displayName": "WebDAV 文件服务",
+  "version": "1.1.0",
+  "author": "黄川",
+  "description": "WebDAV 多实例插件：浏览目录（支持分页）、查看文件元数据、读取文本、下载任意文件（写入插件产出目录并自动登记为会话附件）、上传文本、创建目录、移动/复制（支持批量与 dryRun 预览）/删除文件。兼容 Nextcloud、ownCloud、坚果云、群晖 WebDAV Server 及标准 WebDAV 服务。默认只读，写入必须在实例上开启 allowWrite 并在调用时传 confirm=true。",
+  "tools": ["resource"],
+  "config": {
+    "title": "WebDAV 配置",
+    "description": "每个服务器一行。密码加密保存且不回显，留空表示保持原值；修改实例名称不会丢失已保存的密码。",
+    "properties": {
+      "instances": {
+        "type": "array",
+        "title": "WebDAV 服务器",
+        "itemKey": "name",
+        "maxItems": 10,
+        "items": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "名称",
+              "placeholder": "nextcloud",
+              "description": "工具参数 instance 使用；字母、数字、_、-，1-32 位"
+            },
+            "url": {
+              "type": "string",
+              "title": "服务器地址",
+              "span": 2,
+              "placeholder": "https://cloud.example.com/remote.php/dav/files/alice",
+              "description": "WebDAV 根地址，含协议与路径，不要带用户名密码、查询参数或末尾斜杠。工具里的 path 相对于该地址"
+            },
+            "username": {
+              "type": "string",
+              "title": "用户名",
+              "description": "留空表示匿名访问（仅公开 WebDAV 服务）"
+            },
+            "password": {
+              "type": "string",
+              "title": "密码 / 应用密码",
+              "span": 2,
+              "secret": true,
+              "description": "Nextcloud/坚果云建议使用专用应用密码，不要使用主密码"
+            },
+            "basePath": {
+              "type": "string",
+              "title": "默认目录",
+              "description": "可选。工具未传 path 时使用，相对于服务器地址，如 Documents/报表"
+            },
+            "allowWrite": {
+              "type": "boolean",
+              "title": "允许写入",
+              "default": false,
+              "description": "关闭时 put / mkdir / move / copy / delete 不会发出任何请求"
+            },
+            "insecureSkipTlsVerify": {
+              "type": "boolean",
+              "title": "跳过 TLS 校验",
+              "default": false,
+              "description": "仅自签名证书的内网服务开启；开启后无法防御中间人攻击，请优先导入正确证书"
+            }
+          },
+          "required": ["name", "url"]
+        }
+      },
+      "defaultInstance": {
+        "type": "string",
+        "title": "默认实例",
+        "description": "可选。工具调用未指定 instance 时使用，必须与服务器表格中的名称一致；只有一个实例时可留空"
+      },
+      "requestTimeoutSeconds": {
+        "type": "integer",
+        "title": "单请求超时（秒）",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 30
+      },
+      "maxGetBytes": {
+        "type": "integer",
+        "title": "文本单次读取上限（字节）",
+        "default": 65536,
+        "minimum": 1024,
+        "maximum": 1048576,
+        "description": "get 返回文本内容的最大字节数；超出时给 nextOffset 供分段读取"
+      },
+      "maxPutBytes": {
+        "type": "integer",
+        "title": "上传文本上限（字节）",
+        "default": 262144,
+        "minimum": 1024,
+        "maximum": 2097152,
+        "description": "put 的 content 按 UTF-8 编码后的字节上限"
+      },
+      "maxDownloadBytes": {
+        "type": "integer",
+        "title": "下载文件上限（字节）",
+        "default": 52428800,
+        "minimum": 1024,
+        "maximum": 52428800,
+        "description": "二进制下载与 attach=true 的文本转为附件时的单文件上限；平台附件上限同为 50MB"
+      },
+      "allowHttpEndpoint": {
+        "type": "boolean",
+        "title": "允许 HTTP 地址",
+        "default": false,
+        "description": "仅内网自建服务需要；开启后用户名密码会以明文传输，生产环境请使用 HTTPS"
+      },
+      "debug": {
+        "type": "boolean",
+        "title": "调试日志",
+        "default": false,
+        "description": "输出请求方法/路径/状态与错误详情；不会输出密码或 Authorization"
+      }
+    },
+    "required": ["instances"]
+  }
+}

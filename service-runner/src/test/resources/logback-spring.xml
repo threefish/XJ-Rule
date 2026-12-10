@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <springProperty name="applicationName" source="spring.application.name" scope="context"/>
+
+    <!-- 日志输出 格式 -->
+    <property name="LOG_PATTERN"
+              value="[%-5level] [%date{yyyy-MM-dd HH:mm:ss:SSS}] [%t] %logger{10}:%line %X{method} - %msg%n"/>
+
+    <!-- 控制台输出 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 异步输出控制台 -->
+    <appender name="ASYNC_STDOUT" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>512</queueSize>
+        <discardingThreshold>5</discardingThreshold>
+        <appender-ref ref="STDOUT"/>
+    </appender>
+
+    <!-- 过滤 Spring 底层日志过多 -->
+    <logger name="org.springframework" level="WARN"/>
+
+    <!-- 测试不依赖 profile，始终输出到控制台 -->
+    <root level="INFO">
+        <appender-ref ref="ASYNC_STDOUT"/>
+    </root>
+
+</configuration>

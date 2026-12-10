@@ -1,0 +1,134 @@
+{
+  "name": "object",
+  "className": "cn.xjbpm.rule.plugin.s3.ObjectTool",
+  "description": "S3 兼容对象存储操作（多实例，用 instance 指定账号+地域）。读：buckets（Bucket 列表）、objects（列对象，支持 prefix/delimiter 与分页）、stat（对象元数据）、get（读文本或下载文件）、presign（生成临时 URL）。写：put（上传 UTF-8 文本）、copy、delete、presign(method=PUT)。写入仅当实例开启 allowWrite 且传 confirm=true 才发出请求；delete 建议先 dryRun=true 向用户展示目标。get 到二进制对象会把预签名下载地址放进 fileUrl，平台会自动登记为会话附件（≤50MB）；文本对象默认内联，超出 maxGetBytes 时用 nextOffset 继续读。密钥只从插件配置读取，绝不要向对话索取。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["buckets", "objects", "stat", "get", "presign", "put", "copy", "delete"],
+      "description": "要执行的操作"
+    },
+    "instance": {
+      "type": "string",
+      "description": "实例名称（插件配置 instances 中的名称）；只有一个实例时可省略"
+    },
+    "bucket": {
+      "type": "string",
+      "description": "Bucket 名称；除 buckets 外必填"
+    },
+    "key": {
+      "type": "string",
+      "description": "对象 Key（可含 /、空格、中文）；stat/get/put/copy/delete 必填，copy 时为源 Key"
+    },
+    "prefix": {
+      "type": "string",
+      "description": "objects：只列该前缀下的对象"
+    },
+    "delimiter": {
+      "type": "string",
+      "default": "/",
+      "description": "objects 的分隔符，默认 /（按目录聚合）；传空字符串表示递归平铺列出"
+    },
+    "maxKeys": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 200,
+      "description": "objects 单次最多返回的对象数（S3 上限 1000）"
+    },
+    "continuationToken": {
+      "type": "string",
+      "description": "objects 翻页令牌：传上一次返回的 nextToken"
+    },
+    "startAfter": {
+      "type": "string",
+      "description": "objects：从该 Key 之后开始列举（与 continuationToken 二选一）"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "buckets：按名称过滤（不区分大小写）"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 100,
+      "description": "buckets 返回的最大数量（默认 100）"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "get：从对象第几个字节开始读（默认 0）"
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 1024,
+      "default": 65536,
+      "description": "get：单次读取字节数，默认 65536，最大取插件配置 maxGetBytes"
+    },
+    "asText": {
+      "type": "boolean",
+      "description": "get：强制按 UTF-8 文本读取（即使 Content-Type 不是文本）"
+    },
+    "attach": {
+      "type": "boolean",
+      "default": false,
+      "description": "get：文本对象也返回 fileUrl 下载地址，让平台登记为会话附件"
+    },
+    "method": {
+      "type": "string",
+      "enum": ["GET", "PUT"],
+      "default": "GET",
+      "description": "presign：生成下载（GET）或上传（PUT）临时 URL；PUT 属于写操作，需要 allowWrite + confirm"
+    },
+    "expiresSeconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 3600,
+      "description": "presign：有效期秒数，默认取插件配置 presignExpiresSeconds"
+    },
+    "content": {
+      "type": "string",
+      "description": "put：对象内容（UTF-8 文本），字节数不能超过插件配置 maxPutBytes"
+    },
+    "contentType": {
+      "type": "string",
+      "description": "put：Content-Type，省略时按 Key 扩展名推断"
+    },
+    "ifAbsent": {
+      "type": "boolean",
+      "default": false,
+      "description": "put：为 true 时若对象已存在则报错，不覆盖"
+    },
+    "destKey": {
+      "type": "string",
+      "description": "copy：目标对象 Key"
+    },
+    "destBucket": {
+      "type": "string",
+      "description": "copy：目标 Bucket，省略表示同 Bucket"
+    },
+    "metadataDirective": {
+      "type": "string",
+      "enum": ["COPY", "REPLACE"],
+      "default": "COPY",
+      "description": "copy：元数据策略，COPY 沿用源对象，REPLACE 用本次请求的元数据"
+    },
+    "keys": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "delete：要删除的 Key 列表（最多 20 个），与 key 二选一"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false,
+      "description": "delete：为 true 时只返回将要删除的 Key，不发出任何请求"
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "写操作必须为 true，表示已向用户展示目标并取得明确同意；未确认时直接拒绝"
+    }
+  },
+  "required": ["action"]
+}

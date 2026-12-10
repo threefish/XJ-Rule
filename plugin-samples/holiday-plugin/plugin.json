@@ -1,0 +1,19 @@
+{
+  "name": "holiday",
+  "displayName": "节假日与工作日",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "免密钥节假日插件：判断某天是否上班（自动处理周末与调休）、按年查询法定节假日与补班日。数据来自 holiday-cn（国务院办公厅放假公告整理）。",
+  "tools": ["check_workday", "get_holiday_calendar"],
+  "config": {
+    "title": "节假日数据源",
+    "properties": {
+      "dataBaseUrl": {
+        "type": "string",
+        "title": "数据源地址",
+        "default": "https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master",
+        "description": "holiday-cn 年度 JSON 目录（按 {年}.json 取文件）。默认走 jsDelivr，失败时自动回退 GitHub Raw；内网部署可指向自建镜像"
+      }
+    }
+  }
+}

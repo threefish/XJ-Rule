@@ -60,6 +60,12 @@ public class RuleProperties {
      */
     private String attachmentPath = System.getProperty("user.home") + File.separator + akkaSystemName;
     /**
+     * 服务对外基础地址（含协议和端口），用于生成文件下载等公开链接。
+     * 未配置时自动从当前请求中检测。
+     * 示例: https://rule.example.com 或 http://192.168.1.100:8080
+     */
+    private String baseUrl;
+    /**
      * 执行记录快照数据
      */
     private String snapshotStoragePath = System.getProperty("user.home") + File.separator + akkaSystemName + File.separator + "snapshots";

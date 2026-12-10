@@ -19,6 +19,15 @@ package cn.xjbpm.rule.common.utils.http;
 
 import cn.xjbpm.rule.common.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.util.Timeout;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.DefaultResponseErrorHandler;
 import org.springframework.web.client.RestTemplate;
@@ -79,68 +88,81 @@ public final class RestTemplateFactory {
      * 创建 RestTemplate
      */
     private static RestTemplate create(TimeoutOptions options) {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory() {
-            @Override
-            protected void prepareConnection(HttpURLConnection connection, String httpMethod)
-                    throws IOException {
-                super.prepareConnection(connection, httpMethod);
-                connection.setInstanceFollowRedirects(false);
-
-                if (connection instanceof javax.net.ssl.HttpsURLConnection https) {
-                    https.setSSLSocketFactory(createIgnoreSslSocketFactory());
-                    https.setHostnameVerifier((hostname, session) -> true);
-                }
-            }
-        };
-
-        // --- 适配包含端口的代理地址 ---
-        String proxyAddr = options.getProxyHost();
-        if (StringUtils.isNotBlank(proxyAddr)) {
-            try {
-                String[] split = proxyAddr.split("\\:");
-                String type = split[0];
-                String host = split[1];
-                int port = Integer.valueOf(split[2]);
-                factory.setProxy(new Proxy(Proxy.Type.valueOf(type), new InetSocketAddress(host, port)));
-            } catch (Exception e) {
-                log.error("代理地址格式错误", e);
-            }
-        }
-
-        factory.setConnectTimeout(options.getConnectTimeout());
-        factory.setReadTimeout(options.getReadTimeout());
-
-        RestTemplate restTemplate = new RestTemplate(factory);
+        RestTemplate restTemplate = new RestTemplate(createRequestFactory(options));
         restTemplate.setErrorHandler(new DefaultResponseErrorHandler() {
             @Override
             public boolean hasError(org.springframework.http.client.ClientHttpResponse response) {
                 return false;
             }
         });
-
         return restTemplate;
     }
 
-    private static javax.net.ssl.SSLSocketFactory createIgnoreSslSocketFactory() {
-        try {
-            javax.net.ssl.TrustManager[] trustAllCerts = new javax.net.ssl.TrustManager[]{
-                    new javax.net.ssl.X509TrustManager() {
-                        public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) {
-                        }
-
-                        public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) {
-                        }
-
-                        public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-                            return new java.security.cert.X509Certificate[0];
-                        }
-                    }
-            };
-            javax.net.ssl.SSLContext sslContext = javax.net.ssl.SSLContext.getInstance("TLS");
-            sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
-            return sslContext.getSocketFactory();
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to create SSL context", e);
+    private static ClientHttpRequestFactory createRequestFactory(TimeoutOptions options) {
+        ProxySpec proxy = parseProxy(options.getProxyHost());
+        // SOCKS 代理由代理侧解析目标，IP 固定不适用；保留原实现避免行为变化
+        if (proxy != null && proxy.type() == Proxy.Type.SOCKS) {
+            return legacyRequestFactory(options, proxy);
         }
+
+        HttpClientBuilder builder = HttpClients.custom().disableRedirectHandling();
+        PoolingHttpClientConnectionManagerBuilder connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+                .setDefaultConnectionConfig(ConnectionConfig.custom()
+                        .setConnectTimeout(Timeout.ofMilliseconds(options.getConnectTimeout()))
+                        .build());
+        if (proxy != null) {
+            // HTTP 代理下由代理解析目标域名，本地无法固定 IP；出口安全由管理员配置的代理保证
+            builder.setProxy(new HttpHost(proxy.host(), proxy.port()));
+        } else {
+            connectionManager.setDnsResolver(SsrfDnsResolver.INSTANCE);
+        }
+        builder.setConnectionManager(connectionManager.build());
+        builder.setDefaultRequestConfig(RequestConfig.custom()
+                .setResponseTimeout(Timeout.ofMilliseconds(options.getReadTimeout()))
+                .build());
+
+        HttpComponentsClientHttpRequestFactory factory =
+                new HttpComponentsClientHttpRequestFactory(builder.build());
+        factory.setConnectTimeout(options.getConnectTimeout());
+        factory.setReadTimeout(options.getReadTimeout());
+        return factory;
+    }
+
+    /**
+     * 旧实现：仅用于 SOCKS 代理场景
+     */
+    private static ClientHttpRequestFactory legacyRequestFactory(TimeoutOptions options, ProxySpec proxy) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory() {
+            @Override
+            protected void prepareConnection(HttpURLConnection connection, String httpMethod)
+                    throws IOException {
+                super.prepareConnection(connection, httpMethod);
+                // 不跟随跳转，避免 3xx 绕过出站校验
+                connection.setInstanceFollowRedirects(false);
+            }
+        };
+        factory.setProxy(new Proxy(proxy.type(), new InetSocketAddress(proxy.host(), proxy.port())));
+        factory.setConnectTimeout(options.getConnectTimeout());
+        factory.setReadTimeout(options.getReadTimeout());
+        return factory;
+    }
+
+    /**
+     * 代理地址格式：{@code TYPE:host:port}，TYPE 为 HTTP 或 SOCKS
+     */
+    private static ProxySpec parseProxy(String proxyAddr) {
+        if (StringUtils.isBlank(proxyAddr)) {
+            return null;
+        }
+        try {
+            String[] split = proxyAddr.split(":");
+            return new ProxySpec(Proxy.Type.valueOf(split[0]), split[1], Integer.parseInt(split[2]));
+        } catch (Exception e) {
+            log.error("代理地址格式错误", e);
+            return null;
+        }
+    }
+
+    private record ProxySpec(Proxy.Type type, String host, int port) {
     }
 }

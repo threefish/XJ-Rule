@@ -1,0 +1,18 @@
+{
+  "name": "search_360",
+  "className": "cn.xjbpm.rule.plugin.search360.Search360Tool",
+  "description": "使用 360 搜索（so.com）搜索互联网内容，返回结构化搜索结果。",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "搜索关键词或问题"
+    },
+    "count": {
+      "type": "integer",
+      "description": "期望返回结果数量（1-50），默认 5",
+      "default": 5
+    }
+  },
+  "required": ["query"],
+  "readOnly": true
+}

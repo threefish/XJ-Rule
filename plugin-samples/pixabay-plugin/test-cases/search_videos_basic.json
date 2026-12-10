@@ -1,0 +1,9 @@
+{
+  "name": "搜索基础视频",
+  "description": "搜索动物相关的视频",
+  "tool": "search_videos",
+  "args": {
+    "query": "cats playing",
+    "per_page": 5
+  }
+}

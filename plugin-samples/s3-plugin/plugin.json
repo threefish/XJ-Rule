@@ -1,0 +1,128 @@
+{
+  "name": "s3",
+  "displayName": "S3 对象存储",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "S3 兼容对象存储多实例插件：一套 SigV4 实现适配阿里云 OSS、腾讯云 COS、AWS S3、京东云 OSS 与自定义 S3 服务。支持浏览 Bucket、列对象、查看元数据、读取文本、下载文件（自动登记为会话附件）、预签名 URL，以及上传文本、复制、删除对象。默认只读，写入必须在实例上开启 allowWrite 并在调用时传 confirm=true。",
+  "tools": ["object"],
+  "config": {
+    "title": "S3 对象存储配置",
+    "description": "每个「账号 + 地域」一行。AccessKey Secret / Session Token 加密保存且不回显，留空表示保持原值；修改实例名称不会丢失已保存的密钥。",
+    "properties": {
+      "instances": {
+        "type": "array",
+        "title": "S3 账号（按地域）",
+        "itemKey": "name",
+        "maxItems": 10,
+        "items": {
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "名称",
+              "placeholder": "prod-oss",
+              "description": "工具参数 instance 使用；字母、数字、_、-，1-32 位"
+            },
+            "provider": {
+              "type": "string",
+              "title": "服务商",
+              "enum": ["aliyun", "tencent", "aws", "jd", "custom"],
+              "description": "决定默认 Endpoint 与寻址方式；custom 为其他 S3 兼容服务"
+            },
+            "region": {
+              "type": "string",
+              "title": "地域",
+              "placeholder": "cn-hangzhou",
+              "description": "参与 SigV4 签名，必须与 Bucket 所在地域一致：cn-hangzhou / ap-guangzhou / us-east-1 / cn-north-1"
+            },
+            "endpoint": {
+              "type": "string",
+              "title": "Endpoint",
+              "span": 2,
+              "placeholder": "留空自动推导，如 s3.oss-cn-hangzhou.aliyuncs.com",
+              "description": "只要 host（可带端口），不要带 https://、路径或 bucket 前缀。留空按服务商+地域推导；custom 必填"
+            },
+            "accessKeyId": {
+              "type": "string",
+              "title": "AccessKey ID"
+            },
+            "accessKeySecret": {
+              "type": "string",
+              "title": "AccessKey Secret",
+              "span": 2,
+              "secret": true
+            },
+            "sessionToken": {
+              "type": "string",
+              "title": "Session Token",
+              "span": 2,
+              "secret": true,
+              "description": "可选，仅 STS 临时凭证时填写；使用永久 AK/SK 时留空"
+            },
+            "addressingStyle": {
+              "type": "string",
+              "title": "寻址方式",
+              "enum": ["virtual", "path"],
+              "description": "留空按服务商默认：京东云与 custom 为 path，其余为 virtual；阿里云 OSS 只支持 virtual。Bucket 名带点号访问 AWS 时建议 path"
+            },
+            "allowWrite": {
+              "type": "boolean",
+              "title": "允许写入",
+              "default": false,
+              "description": "关闭时 put / copy / delete / presign(PUT) 不会发出任何请求"
+            }
+          },
+          "required": ["name", "provider", "region", "accessKeyId", "accessKeySecret"]
+        }
+      },
+      "defaultInstance": {
+        "type": "string",
+        "title": "默认实例",
+        "description": "可选。工具调用未指定 instance 时使用，必须与实例表格中的名称一致；只有一个实例时可留空"
+      },
+      "requestTimeoutSeconds": {
+        "type": "integer",
+        "title": "单请求超时（秒）",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 30
+      },
+      "presignExpiresSeconds": {
+        "type": "integer",
+        "title": "预签名有效期（秒）",
+        "default": 600,
+        "minimum": 60,
+        "maximum": 3600,
+        "description": "下载附件与 presign 返回 URL 的有效期"
+      },
+      "maxGetBytes": {
+        "type": "integer",
+        "title": "文本单次读取上限（字节）",
+        "default": 65536,
+        "minimum": 1024,
+        "maximum": 1048576,
+        "description": "get 返回文本内容的最大字节数；超出时给 nextOffset 供分段读取"
+      },
+      "maxPutBytes": {
+        "type": "integer",
+        "title": "上传文本上限（字节）",
+        "default": 262144,
+        "minimum": 1024,
+        "maximum": 2097152,
+        "description": "put 的 content 按 UTF-8 编码后的字节上限"
+      },
+      "allowHttpEndpoint": {
+        "type": "boolean",
+        "title": "允许 HTTP Endpoint",
+        "default": false,
+        "description": "仅供本地 mock 测试使用：允许 custom 实例使用 http://127.0.0.1:端口 或 http://localhost:端口；生产环境保持关闭"
+      },
+      "debug": {
+        "type": "boolean",
+        "title": "调试日志",
+        "default": false,
+        "description": "输出请求方法/主机/路径/状态与错误详情；不会输出密钥或 Authorization"
+      }
+    },
+    "required": ["instances"]
+  }
+}

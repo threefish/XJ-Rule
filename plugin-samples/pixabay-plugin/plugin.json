@@ -1,0 +1,21 @@
+{
+  "name": "pixabay",
+  "displayName": "Pixabay",
+  "version": "1.1.0",
+  "author": "黄川",
+  "description": "Pixabay free image and video search plugin",
+  "tools": ["search_images", "search_videos"],
+  "config": {
+    "title": "Pixabay 配置",
+    "properties": {
+      "apiKey": {
+        "type": "string",
+        "title": "API Key",
+        "secret": true,
+        "required": true,
+        "description": "Pixabay 控制台生成的 API Key（https://pixabay.com/api/docs/）"
+      }
+    },
+    "required": ["apiKey"]
+  }
+}

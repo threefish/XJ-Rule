@@ -1,0 +1,8 @@
+{
+  "name": "360-search",
+  "displayName": "360搜索",
+  "version": "1.0.1",
+  "author": "黄川",
+  "description": "360搜索插件",
+  "tools": ["search_360"]
+}

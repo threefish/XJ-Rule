@@ -1,0 +1,8 @@
+{
+  "name": "fx-market",
+  "displayName": "汇率与行情",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "免密钥汇率与股票行情插件：实时汇率换算（er-api / frankfurter 兜底），A 股、港股、美股实时报价（腾讯行情）。",
+  "tools": ["get_exchange_rate", "get_stock_quote"]
+}

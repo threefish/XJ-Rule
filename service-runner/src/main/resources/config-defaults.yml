@@ -1,0 +1,95 @@
+# ============================================================================
+# 运行期配置种子（config-defaults.yml）
+#
+# 本文件只放「可在管理台热改」的运行期参数，作为三层保险中的部署基线：
+#   1. 代码默认值（各 *Properties 字段）：永远存在，不会随文件或数据库丢失；
+#   2. 本文件：部署初始值，Bean 绑定后成为 baseline；数据库为空/被清空时由
+#      SysConfigService.importExplicitConfigValues() 自动回灌到 rule_flow_sys_config；
+#   3. 数据库配置表：运行期权威值，管理台保存后立即生效，并跨实例同步。
+#
+# 优先级：application.yml > 本文件（spring.config.import 导入，优先级更低）。
+# 因此同一个键不要在两处重复配置；需要覆盖部署默认值时，改本文件或管理台。
+#
+# 注意：启动期冻结项（CORS、目录、密钥、部署拓扑、调度表达式、安全边界）不在
+# 本文件，见 application.yml 的注释。
+# ============================================================================
+
+rule:
+  # 登录安全：验证码、失败限速与口令策略
+  auth:
+    # always / after-failures / off
+    captcha-mode: after-failures
+    captcha-ttl-seconds: 120
+    captcha-after-failures: 3
+    login-failure-limit: 5
+    login-failure-window-minutes: 15
+    password-min-length: 12
+    force-password-change-on-first-login: true
+  # 站点（静态网页托管）运行期限制
+  site:
+    max-file-size-kb: 512
+    max-files-per-site: 120
+    max-asset-size-kb: 2048
+    max-total-size-mb: 20
+    sandbox: true
+    cookie-max-age-days: 7
+    # 非 HTML 资源的缓存时间，HTML 始终 no-cache
+    cache-seconds: 60
+    trash-keep-days: 30
+    # 每站点一个 sqlite 连接池：同时保留的池上限与空闲回收时间
+    db-max-pools: 32
+    db-idle-minutes: 30
+    # 图片缩放/压缩前的像素上限，超过则跳过处理原样存储（防止小文件声明超大尺寸撑爆堆）
+    max-image-pixels: 40000000
+  # MCP Server 运行期开关与外部客户端熔断
+  mcp:
+    expose-variables: false
+    # MCP 客户端心跳重连配置（间隔本身在 application.yml，由 @Scheduled 读取）
+    heartbeat:
+      enabled: true
+    # 外部服务器连续失败多少次后熔断，以及熔断时长（秒）
+    breaker-threshold: 3
+    breaker-seconds: 120
+  # 动态 URL：默认不允许完全公开，必须配置 BASIC/CUSTOM 认证
+  dynamic-url:
+    allow-public: false
+  # 外部触发（动态 URL / OpenAPI / MCP）的节点策略
+  execution:
+    # RESTRICTED: 只允许 allowed-node-types 中的节点（默认，白名单不含 Shell/Maven/Git/SSH/Function）；
+    # ALLOWLIST: 额外放行 allowlist 中流程的全部节点；UNRESTRICTED: 不限制（仅限完全可信的部署）
+    node-access: RESTRICTED
+    # node-access=ALLOWLIST 时允许绕过节点限制的流程 key
+    allowlist: []
+  # 插件执行运行期参数
+  plugin:
+    execute-timeout-seconds: 30
+    max-concurrent-per-plugin: 2
+    breaker-threshold: 3
+    breaker-seconds: 60
+    # 上传 ZIP 的解压限制（条目数/总大小/单文件大小/压缩比）
+    zip-max-entries: 200
+    zip-max-total-kb: 51200
+    zip-max-entry-kb: 5120
+    zip-max-ratio: 200
+  # 知识库检索配置
+  knowledge:
+    # 按知识库缓存解码后的向量；多实例下各自独立，变更后本进程立即失效，其他实例最多延迟到过期时间
+    vector-cache:
+      enabled: true
+      # 缓存总字节上限（MB），单个知识库超过该值时本次不缓存
+      max-mb: 64
+      # 最后一次访问后的过期时间（分钟）
+      expire-minutes: 30
+    search:
+      # 检索未显式传 minScore 时的余弦达标线，低于此值不进入结果
+      min-vector-score: 0.30
+      # 默认返回条数
+      top-k: 5
+      # Agent 现场传 minScore 放宽时的下限，防止把整库内容倒出来
+      score-floor: 0.25
+    # 文档处理补偿：分块落库失败整篇回滚后重试，以及中断任务的退回排队
+    persist-retries: 2
+    retry-backoff-ms: 500
+    # 启动时把上次进程遗留的处理中任务退回排队，由队列重新处理
+    recovery:
+      enabled: true

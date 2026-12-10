@@ -1,0 +1,8 @@
+{
+  "name": "chart",
+  "displayName": "图表生成（QuickChart）",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "免密钥图表插件：把 labels/datasets 转成 Chart.js v4 配置并生成 QuickChart 图片 URL，支持柱状图、折线图、饼图、环形图、雷达图、散点图等。",
+  "tools": ["render_chart"]
+}

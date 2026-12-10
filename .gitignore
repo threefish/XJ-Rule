@@ -33,3 +33,6 @@ build/
 .vscode/
 /logs/
 /service/logs/*
+/.trae/
+/plugin-samples/*/.idea
+/plugin-samples/*/target

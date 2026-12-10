@@ -1,0 +1,9 @@
+{
+  "name": "地址转坐标",
+  "description": "需要有效的高德 Web 服务 Key",
+  "tool": "amap_geocode",
+  "args": {
+    "address": "北京市朝阳区阜通东大街6号",
+    "city": "北京"
+  }
+}

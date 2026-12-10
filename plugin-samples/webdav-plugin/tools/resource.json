@@ -1,0 +1,98 @@
+{
+  "name": "resource",
+  "className": "cn.xjbpm.rule.plugin.webdav.ResourceTool",
+  "description": "WebDAV 文件操作（多实例，用 instance 指定服务器）。读：list（列目录，Depth=1，默认每条只含 name/isDirectory/size/lastModified，需完整字段传 detail=true；条目多时用 offset+maxEntries 分页）、stat（文件/目录元数据）、get（文本内联；二进制下载到插件产出目录，平台自动登记为会话附件）。写：put（上传 UTF-8 文本）、mkdir（建目录）、move、copy、delete。批量改名用 move 的 items 一次提交多条（上限 50），传 dryRun=true 预览映射。path 相对于实例配置的 url（或 basePath），可含中文与空格。写入仅当实例开启 allowWrite 且传 confirm=true 才发出请求；dryRun 不发任何请求。密码只从插件配置读取，绝不要向对话索取。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["list", "stat", "get", "put", "mkdir", "move", "copy", "delete"],
+      "description": "要执行的操作"
+    },
+    "instance": {
+      "type": "string",
+      "description": "实例名称（插件配置 instances 中的名称）；只有一个实例时可省略"
+    },
+    "path": {
+      "type": "string",
+      "description": "相对于实例 url 的路径，如 reports/2026-10.pdf；list/stat 可省略或传空字符串表示根目录；put/mkdir/delete 必填；move/copy 单条模式下为源路径"
+    },
+    "destPath": {
+      "type": "string",
+      "description": "move/copy 单条模式：目标路径，必须在同一实例内"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string", "description": "源路径"},
+          "destPath": {"type": "string", "description": "目标路径"},
+          "overwrite": {"type": "boolean", "description": "目标已存在时是否覆盖，默认取外层 overwrite"}
+        },
+        "required": ["path", "destPath"]
+      },
+      "description": "move/copy 批量模式：一次提交多条映射（最多 50 条），与 path/destPath 二选一"
+    },
+    "overwrite": {
+      "type": "boolean",
+      "description": "move/copy：目标已存在时是否覆盖；批量模式默认 false（防误覆盖），单条模式默认 true"
+    },
+    "maxEntries": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 100,
+      "description": "list：单次返回条目数上限（按路径排序后从 offset 开始取）"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "list：跳过排序后前 N 条，用于翻页（配合返回的 nextOffset）；get：从文件第几个字节开始读"
+    },
+    "detail": {
+      "type": "boolean",
+      "default": false,
+      "description": "list：为 true 时每条额外返回 path、contentType、etag"
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 1024,
+      "default": 65536,
+      "description": "get：单次读取字节数，默认 65536，最大取插件配置 maxGetBytes"
+    },
+    "asText": {
+      "type": "boolean",
+      "description": "get：强制按 UTF-8 文本读取（即使 Content-Type 不是文本）"
+    },
+    "attach": {
+      "type": "boolean",
+      "default": false,
+      "description": "get：文本文件也完整下载并登记为会话附件（受 maxDownloadBytes 限制）"
+    },
+    "content": {
+      "type": "string",
+      "description": "put：文件内容（UTF-8 文本），字节数不能超过插件配置 maxPutBytes"
+    },
+    "contentType": {
+      "type": "string",
+      "description": "put：Content-Type，省略时按路径扩展名推断"
+    },
+    "paths": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "delete：要删除的路径列表（最多 20 个），与 path 二选一"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "default": false,
+      "description": "delete/move/copy：为 true 时只校验并返回将要操作的路径，不发出任何请求"
+    },
+    "confirm": {
+      "type": "boolean",
+      "description": "写操作必须为 true，表示已向用户展示目标并取得明确同意；未确认时直接拒绝"
+    }
+  },
+  "required": ["action"]
+}

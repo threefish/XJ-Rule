@@ -95,6 +95,10 @@ public class DingTalkNodeBehavior implements NodeBehavior {
         String webhookUrl = execContext.webhookUrl;
         String secret = execContext.secret;
 
+        Assert.hasText(webhookUrl, "钉钉节点[" + node.getName() + "] Webhook 地址为空：请检查节点引用的流程参数是否已声明并成功传值");
+        Assert.isTrue(webhookUrl.startsWith("http://") || webhookUrl.startsWith("https://"),
+                "钉钉节点[" + node.getName() + "] Webhook 地址格式不正确：必须以 http:// 或 https:// 开头");
+
         if (StringUtils.isNotBlank(secret)) {
             webhookUrl = buildSignedWebhookUrl(webhookUrl, secret);
         }

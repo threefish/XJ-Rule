@@ -1,0 +1,8 @@
+{
+  "name": "2026 年放假安排",
+  "description": "返回全年节假日与调休补班日，并给出下一个假期",
+  "tool": "get_holiday_calendar",
+  "args": {
+    "year": 2026
+  }
+}

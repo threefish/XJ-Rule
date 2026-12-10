@@ -1,0 +1,9 @@
+{
+  "name": "36氪最新资讯",
+  "description": "读取 36氪 RSS，取最新 5 条标题与摘要",
+  "tool": "fetch_feed",
+  "args": {
+    "url": "https://www.36kr.com/feed",
+    "limit": 5
+  }
+}

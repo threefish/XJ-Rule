@@ -1,0 +1,155 @@
+[
+  {
+    "name": "列出根目录（紧凑字段）",
+    "input": {
+      "action": "list",
+      "path": "",
+      "maxEntries": 100
+    }
+  },
+  {
+    "name": "分页列出目录（第二页）",
+    "input": {
+      "action": "list",
+      "path": "docs",
+      "offset": 100,
+      "maxEntries": 100
+    }
+  },
+  {
+    "name": "列出目录并返回完整字段",
+    "input": {
+      "action": "list",
+      "path": "docs",
+      "detail": true
+    }
+  },
+  {
+    "name": "查看文件元数据",
+    "input": {
+      "action": "stat",
+      "path": "docs/a.md"
+    }
+  },
+  {
+    "name": "查看目录元数据",
+    "input": {
+      "action": "stat",
+      "path": "docs"
+    }
+  },
+  {
+    "name": "读取文本文件前 64KB",
+    "input": {
+      "action": "get",
+      "path": "docs/a.md"
+    }
+  },
+  {
+    "name": "用 nextOffset 继续读取文本",
+    "input": {
+      "action": "get",
+      "path": "app.log",
+      "offset": 65536,
+      "length": 65536
+    }
+  },
+  {
+    "name": "强制按文本读取未知扩展名文件",
+    "input": {
+      "action": "get",
+      "path": "data/export.bin",
+      "asText": true
+    }
+  },
+  {
+    "name": "下载文件（写入插件产出目录并登记为会话附件）",
+    "input": {
+      "action": "get",
+      "path": "reports/2026-10.pdf"
+    }
+  },
+  {
+    "name": "下载文本文件并同时挂为附件",
+    "input": {
+      "action": "get",
+      "path": "docs/a.md",
+      "attach": true
+    }
+  },
+  {
+    "name": "上传文本文件（需 allowWrite=true 且 confirm=true）",
+    "input": {
+      "action": "put",
+      "path": "notes/hello.txt",
+      "content": "hello from rule-engine\n",
+      "contentType": "text/plain; charset=utf-8",
+      "confirm": true
+    }
+  },
+  {
+    "name": "创建目录",
+    "input": {
+      "action": "mkdir",
+      "path": "notes/archive",
+      "confirm": true
+    }
+  },
+  {
+    "name": "移动文件",
+    "input": {
+      "action": "move",
+      "path": "notes/hello.txt",
+      "destPath": "notes/archive/hello.txt",
+      "confirm": true
+    }
+  },
+  {
+    "name": "复制文件（不覆盖已存在的目标）",
+    "input": {
+      "action": "copy",
+      "path": "notes/archive/hello.txt",
+      "destPath": "notes/hello-copy.txt",
+      "overwrite": false,
+      "confirm": true
+    }
+  },
+  {
+    "name": "批量改名前预览（dryRun 不发出任何请求）",
+    "input": {
+      "action": "move",
+      "items": [
+        {"path": "docs/[P1] 第一课.pdf", "destPath": "docs/01-第一课.pdf"},
+        {"path": "docs/[P2] 第二课.pdf", "destPath": "docs/02-第二课.pdf"}
+      ],
+      "dryRun": true
+    }
+  },
+  {
+    "name": "批量改名（需 allowWrite=true 且 confirm=true）",
+    "input": {
+      "action": "move",
+      "items": [
+        {"path": "docs/[P1] 第一课.pdf", "destPath": "docs/01-第一课.pdf"},
+        {"path": "docs/[P2] 第二课.pdf", "destPath": "docs/02-第二课.pdf"}
+      ],
+      "confirm": true
+    }
+  },
+  {
+    "name": "删除前预览（dryRun 不发出任何请求）",
+    "input": {
+      "action": "delete",
+      "paths": ["notes/hello-copy.txt", "notes/archive/hello.txt"],
+      "dryRun": true
+    }
+  },
+  {
+    "name": "确认删除",
+    "input": {
+      "action": "delete",
+      "paths": ["notes/hello-copy.txt", "notes/archive/hello.txt"],
+      "confirm": true
+    }
+  }
+]

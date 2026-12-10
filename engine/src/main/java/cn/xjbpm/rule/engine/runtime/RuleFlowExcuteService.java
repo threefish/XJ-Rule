@@ -28,6 +28,7 @@ import cn.xjbpm.rule.dto.ExcutingHistoryLogVO;
 import cn.xjbpm.rule.dto.RuleFlowStatus;
 import cn.xjbpm.rule.engine.definition.model.RuleFlowModel;
 import cn.xjbpm.rule.engine.runtime.actor.AkkaRuleFlowScheduler;
+import cn.xjbpm.rule.engine.runtime.behavior.model.FileModel;
 import cn.xjbpm.rule.engine.runtime.model.ExecutStatus;
 import cn.xjbpm.rule.engine.runtime.model.FlowContext;
 import cn.xjbpm.rule.engine.runtime.model.NodeExcution;
@@ -41,6 +42,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+import java.io.File;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -108,6 +110,10 @@ public class RuleFlowExcuteService implements DisposableBean {
         processInstance.setId(IdUtil.getSnowflakeNextId());
         processInstance.setRuleFlowKey(ruleFlowModel.getKey());
         Map<String, Object> runtimeVar = VariableTranslateUtils.translate(ruleFlowModel.getBusinessObjectModels(), false, request.getVariables());
+        runtimeVar.put("_executionId", String.valueOf(processInstance.getId()));
+        runtimeVar.put("_requestId", request.getRequestId());
+        runtimeVar.put("_ruleFlowKey", ruleFlowModel.getKey());
+        runtimeVar.put("_startTime", System.currentTimeMillis());
         FlowContext flowContext = new FlowContext(processInstance, runtimeVar, request.isDebugModel(), this.engineServices);
         long startTime = System.currentTimeMillis();
         if (request.isAsyncExcute()) {
@@ -170,12 +176,56 @@ public class RuleFlowExcuteService implements DisposableBean {
         Map businessVariables = flowContext.getVariable();
         Map<String, Object> response = VariableTranslateUtils.translate(ruleFlowModel.getBusinessObjectModels(), true, businessVariables);
         processInstance.setResponse(response);
+        scanFileOutputs(flowContext, processInstance);
         if (flowContext.isDebugModel()) {
             processInstance.setNodesData(flowContext.getNodesData());
             applicationEventPublisher.publishEvent(RuleFlowDebugEvent.create(flowContext));
         }
         if (StrUtil.isNotBlank(ruleFlowModel.getKey())) {
             applicationEventPublisher.publishEvent(RuleFlowExcuteCompledEvent.create(ExcutingHistoryLogVO.create(processInstance, request.getVariables(), ruleFlowModel.getOriginalJson(), request.getRetryOriginId())));
+        }
+    }
+
+    private static final String[] FILE_PATH_KEYS = {"outputPath", "filePath"};
+
+    private void scanFileOutputs(FlowContext flowContext, ExcuteRuleFlowResult result) {
+        Map<String, Object> nodesData = flowContext.getNodesData();
+        for (Map.Entry<String, Object> entry : nodesData.entrySet()) {
+            String nodeId = entry.getKey();
+            Object output = entry.getValue();
+            if (!(output instanceof Map)) {
+                continue;
+            }
+            Map<?, ?> nodeOutput = (Map<?, ?>) output;
+            String filePath = null;
+            for (String key : FILE_PATH_KEYS) {
+                Object val = nodeOutput.get(key);
+                if (val instanceof String s && !s.isBlank()) {
+                    filePath = s;
+                    break;
+                }
+            }
+            if (filePath == null) {
+                Object fileModel = nodeOutput.get("file");
+                if (fileModel instanceof FileModel fm && fm.getPath() != null) {
+                    filePath = fm.getPath();
+                } else if (fileModel instanceof Map<?, ?> fmMap) {
+                    Object path = fmMap.get("path");
+                    if (path instanceof String s && !s.isBlank()) {
+                        filePath = s;
+                    }
+                }
+            }
+            if (filePath != null) {
+                File file = new File(filePath);
+                if (file.exists() && file.isFile()) {
+                    ExcuteRuleFlowResult.FileOutput fo = new ExcuteRuleFlowResult.FileOutput();
+                    fo.setNodeId(nodeId);
+                    fo.setFilePath(filePath);
+                    fo.setFileName(file.getName());
+                    result.getFileOutputs().add(fo);
+                }
+            }
         }
     }
 

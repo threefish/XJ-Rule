@@ -18,6 +18,11 @@ package cn.xjbpm.rule.engine.rule.translate;
 
 import cn.xjbpm.rule.engine.rule.Rule;
 
+/**
+ * OperatorSupplier
+ *
+ * @author 黄川 huchuc@vip.qq.com
+ */
 @FunctionalInterface
 public interface OperatorSupplier {
 

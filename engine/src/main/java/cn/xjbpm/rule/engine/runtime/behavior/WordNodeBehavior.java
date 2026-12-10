@@ -17,6 +17,7 @@
 package cn.xjbpm.rule.engine.runtime.behavior;
 
 import cn.hutool.core.io.FileUtil;
+import cn.xjbpm.rule.common.utils.FilePathValidatorUtils;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
 import cn.xjbpm.rule.engine.definition.model.nodes.WordNode;
@@ -73,19 +74,16 @@ public class WordNodeBehavior implements NodeBehavior {
         Map<String, Object> variable = context.getVariable();
         RuleProperties ruleProperties = context.getEngineServices().getRuleProperties();
         String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
+        String executionId = String.valueOf(context.getProcessInstance().getId());
 
         String templatePath = evaluateString(node.getTemplatePath(), variable);
         String outputPath = evaluateString(node.getOutputPath(), variable);
 
-        Path attachmentPath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId());
+        Path attachmentPath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId());
 
-        if (!new File(templatePath).isAbsolute()) {
-            templatePath = Paths.get(ruleProperties.getAttachmentPath(), templatePath).toString();
-        }
+        templatePath = Paths.get(ruleProperties.getAttachmentPath(), FilePathValidatorUtils.ensureRelative(templatePath)).toString();
 
-        if (!new File(outputPath).isAbsolute()) {
-            outputPath = attachmentPath.resolve(outputPath).toString();
-        }
+        outputPath = attachmentPath.resolve(FilePathValidatorUtils.ensureRelative(outputPath)).toString();
 
         return WordExecutionContext.builder()
                 .templatePath(templatePath)

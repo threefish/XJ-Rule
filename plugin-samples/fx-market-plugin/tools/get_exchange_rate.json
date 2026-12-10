@@ -1,0 +1,22 @@
+{
+  "name": "get_exchange_rate",
+  "className": "cn.xjbpm.rule.plugin.fx.ExchangeRateTool",
+  "description": "查询实时汇率并换算金额（免密钥）。主数据源 open.er-api.com，失败时自动回退到欧洲央行 frankfurter.dev。支持 150+ 币种。",
+  "properties": {
+    "base": {
+      "type": "string",
+      "description": "基础币种，ISO 4217 三字母代码，如 USD、CNY、EUR、JPY，默认 USD；RMB 会归一化为 CNY",
+      "default": "USD"
+    },
+    "symbols": {
+      "type": "string",
+      "description": "目标币种，逗号分隔，如 CNY,EUR,JPY；不传则返回全部可用币种"
+    },
+    "amount": {
+      "type": "number",
+      "description": "需要换算的金额，默认 1；返回值同时包含汇率与换算结果",
+      "default": 1
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,30 @@
+{
+  "name": "http_request",
+  "className": "cn.xjbpm.rule.plugin.template.HttpRequestTool",
+  "description": "使用插件配置中的 baseUrl 与 API Key 发起 HTTP 请求，返回状态码、耗时和响应体。可作为接入第三方 API 的起点。",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "相对路径，例如 /bearer 或 /v1/users"
+    },
+    "method": {
+      "type": "string",
+      "description": "HTTP 方法，默认 GET",
+      "enum": ["GET", "POST", "PUT", "DELETE"],
+      "default": "GET"
+    },
+    "query": {
+      "type": "object",
+      "description": "查询参数键值对，会被 URL 编码后拼到路径上"
+    },
+    "headers": {
+      "type": "object",
+      "description": "额外请求头键值对；这里只放非敏感头，密钥请使用插件配置"
+    },
+    "body": {
+      "type": "string",
+      "description": "请求体文本（通常为 JSON 字符串），POST/PUT 时使用"
+    }
+  },
+  "required": ["path"]
+}

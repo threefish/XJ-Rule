@@ -1,0 +1,8 @@
+{
+  "name": "rss",
+  "displayName": "RSS 订阅",
+  "version": "1.0.0",
+  "author": "黄川",
+  "description": "免密钥 RSS/Atom 订阅插件：读取任意订阅源并归一化为结构化条目，支持条数限制、时间窗口过滤和正文提取。",
+  "tools": ["fetch_feed"]
+}

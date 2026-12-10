@@ -1,0 +1,72 @@
+{
+  "name": "render_chart",
+  "className": "cn.xjbpm.rule.plugin.chart.RenderChartTool",
+  "description": "生成统计图表图片（免密钥，QuickChart / Chart.js v4）。传入图表类型、标签和数据集即可得到图片 URL；图片会自动注册为当前会话附件。适合把数据整理成柱状图、折线图、饼图、环形图、雷达图、散点图等。",
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "图表类型：bar（柱状，默认）、line（折线）、area（面积）、pie（饼图）、doughnut（环形）、radar（雷达）、polarArea（极坐标）、scatter（散点）、bubble（气泡）、horizontalBar（横向柱状）、stackedBar（堆叠柱状）",
+      "default": "bar"
+    },
+    "title": {
+      "type": "string",
+      "description": "图表标题，也用作生成图片的文件名"
+    },
+    "labels": {
+      "type": "array",
+      "description": "X 轴或分类标签，如 [\"一月\",\"二月\",\"三月\"]；scatter/bubble 可省略",
+      "items": {
+        "type": "string"
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "description": "数据集数组，每项至少包含 data；可加 label、backgroundColor、borderColor、fill、tension 等 Chart.js 数据集属性。散点/气泡图的 data 使用 {x,y} 或 {x,y,r} 对象",
+      "items": {
+        "type": "object"
+      }
+    },
+    "width": {
+      "type": "integer",
+      "description": "图片宽度（像素），200-2000，默认 800",
+      "default": 800
+    },
+    "height": {
+      "type": "integer",
+      "description": "图片高度（像素），200-2000，默认 450",
+      "default": 450
+    },
+    "background": {
+      "type": "string",
+      "description": "背景颜色，默认 white，支持 white、transparent 或 #ffffff 等 CSS 颜色",
+      "default": "white"
+    },
+    "legend": {
+      "type": "boolean",
+      "description": "是否显示图例，默认 true",
+      "default": true
+    },
+    "x_title": {
+      "type": "string",
+      "description": "X 轴标题（可选）"
+    },
+    "y_title": {
+      "type": "string",
+      "description": "Y 轴标题（可选）"
+    },
+    "options": {
+      "type": "object",
+      "description": "高级选项：与自动生成的 Chart.js options 深度合并，可覆盖 scales、plugins、colors 等配置"
+    },
+    "config": {
+      "type": "object",
+      "description": "高级用法：完整的 Chart.js 配置对象。传入后将忽略 type/labels/datasets/title/legend/x_title/y_title，仅使用 width/height/background/format"
+    },
+    "format": {
+      "type": "string",
+      "description": "输出格式：png（默认）或 svg",
+      "default": "png"
+    }
+  },
+  "required": []
+}

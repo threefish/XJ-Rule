@@ -1,0 +1,51 @@
+/**
+ * Copyright 2025 threefish.
+ * <p>
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * <p>
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * <p>
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package cn.xjbpm.rule.repository;
+
+import cn.xjbpm.rule.repository.entity.RouteFlowBindingEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 消息路由与规则流绑定数据访问层。
+ *
+ * @author 黄川 huchuc@vip.qq.com
+ */
+@Repository
+public interface RouteFlowBindingRepository
+        extends JpaRepository<RouteFlowBindingEntity, Long>,
+        JpaSpecificationExecutor<RouteFlowBindingEntity> {
+
+    List<RouteFlowBindingEntity> findAllByRouteId(Long routeId);
+
+    List<RouteFlowBindingEntity> findAllByRouteIdIn(Collection<Long> routeIds);
+
+    List<RouteFlowBindingEntity> findAllByRuleFlowKey(String ruleFlowKey);
+
+    boolean existsByRouteIdAndRuleFlowKey(Long routeId, String ruleFlowKey);
+
+    long countByRouteId(Long routeId);
+
+    void deleteAllByRouteId(Long routeId);
+
+    void deleteAllByRuleFlowKey(String ruleFlowKey);
+
+}

@@ -18,6 +18,7 @@ package cn.xjbpm.rule.engine.runtime.behavior;
 
 import cn.xjbpm.rule.common.constant.RuleFlowConstant;
 import cn.xjbpm.rule.common.utils.SSHUtils;
+import cn.xjbpm.rule.common.utils.FilePathValidatorUtils;
 import cn.xjbpm.rule.custom.CredentialsManager;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
@@ -136,7 +137,8 @@ public class SshNodeBehavior implements NodeBehavior {
         Assert.hasText(remoteDirectoryFilePath, "远程文件路径不能为空");
 
         String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
-        Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId(), localSaveFilePath);
+        String executionId = String.valueOf(context.getProcessInstance().getId());
+        Path filePath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId(), FilePathValidatorUtils.ensureRelative(localSaveFilePath));
 
         SshCredential sshCredential = context.getEngineServices().getCredentialsManager().getSshCredential(node.getCredentialId());
         return SSHUtils.download(sshCredential, remoteDirectoryFilePath, filePath.toFile().getAbsolutePath());

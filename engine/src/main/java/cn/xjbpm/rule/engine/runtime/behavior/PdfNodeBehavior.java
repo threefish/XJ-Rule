@@ -17,6 +17,7 @@
 package cn.xjbpm.rule.engine.runtime.behavior;
 
 import cn.hutool.core.io.FileUtil;
+import cn.xjbpm.rule.common.utils.FilePathValidatorUtils;
 import cn.xjbpm.rule.engine.aviator.AviatorContext;
 import cn.xjbpm.rule.engine.aviator.AviatorExecutor;
 import cn.xjbpm.rule.engine.definition.model.nodes.PdfNode;
@@ -76,20 +77,21 @@ public class PdfNodeBehavior implements NodeBehavior {
         Map<String, Object> variable = context.getVariable();
         RuleProperties ruleProperties = context.getEngineServices().getRuleProperties();
         String ruleFlowKey = context.getProcessInstance().getRuleFlowKey();
+        String executionId = String.valueOf(context.getProcessInstance().getId());
 
         String htmlContent = evaluateString(node.getHtmlContent(), variable);
         String templatePath = evaluateString(node.getTemplatePath(), variable);
         String outputPath = evaluateString(node.getOutputPath(), variable);
         String baseUrl = evaluateString(node.getBaseUrl(), variable);
 
-        Path attachmentPath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, node.getId());
+        Path attachmentPath = Paths.get(ruleProperties.getAttachmentPath(), ruleFlowKey, executionId, node.getId());
 
-        if (templatePath != null && !new File(templatePath).isAbsolute()) {
-            templatePath = Paths.get(ruleProperties.getAttachmentPath(), templatePath).toString();
+        if (templatePath != null) {
+            templatePath = Paths.get(ruleProperties.getAttachmentPath(), FilePathValidatorUtils.ensureRelative(templatePath)).toString();
         }
 
-        if (outputPath != null && !new File(outputPath).isAbsolute()) {
-            outputPath = attachmentPath.resolve(outputPath).toString();
+        if (outputPath != null) {
+            outputPath = attachmentPath.resolve(FilePathValidatorUtils.ensureRelative(outputPath)).toString();
         }
 
         return PdfExecutionContext.builder()
@@ -176,6 +178,8 @@ public class PdfNodeBehavior implements NodeBehavior {
                 builder.useSVGDrawer(new BatikSVGDrawer());
             }
 
+            registerChineseFonts(builder);
+
             String baseUrl = execContext.baseUrl;
             if (baseUrl == null || baseUrl.isEmpty()) {
                 baseUrl = new File(execContext.outputPath).getParent();
@@ -190,6 +194,19 @@ public class PdfNodeBehavior implements NodeBehavior {
         }
 
         log.info("PDF文档生成成功: {}", execContext.outputPath);
+    }
+
+    private void registerChineseFonts(PdfRendererBuilder builder) {
+        try {
+            java.io.InputStream fontStream = getClass().getResourceAsStream("/fonts/simhei.ttf");
+            if (fontStream != null) {
+                builder.useFont(() -> fontStream, "SimHei");
+            } else {
+                log.warn("未找到中文字体 /fonts/simhei.ttf，PDF 中文可能无法正常显示");
+            }
+        } catch (Exception e) {
+            log.warn("注册中文字体失败: {}", e.getMessage());
+        }
     }
 
     /**

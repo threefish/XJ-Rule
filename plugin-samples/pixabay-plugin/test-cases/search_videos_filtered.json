@@ -1,0 +1,12 @@
+{
+  "name": "搜索特定类型视频",
+  "description": "搜索动画类型的视频，按最新排序",
+  "tool": "search_videos",
+  "args": {
+    "query": "abstract animation",
+    "video_type": "animation",
+    "order": "latest",
+    "safesearch": true,
+    "per_page": 10
+  }
+}

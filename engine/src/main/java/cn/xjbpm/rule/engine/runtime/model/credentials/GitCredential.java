@@ -31,4 +31,10 @@ public class GitCredential {
     /** 密码或 Personal Access Token */
     private String password;
 
+    /** 提交作者名称（可选，留空时使用仓库配置或服务端默认身份） */
+    private String authorName;
+
+    /** 提交作者邮箱（可选，留空时使用仓库配置或服务端默认身份） */
+    private String authorEmail;
+
 }

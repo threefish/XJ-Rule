@@ -43,6 +43,21 @@ public final class FilePathValidatorUtils {
     }
 
     /**
+     * 去除路径开头的 "/" 或 "\"，确保路径为相对路径，
+     * 防止 Paths.get(base, path) 或 base.resolve(path) 因绝对路径而跳过基础目录。
+     */
+    public static String ensureRelative(String path) {
+        if (path == null) {
+            return null;
+        }
+        int start = 0;
+        while (start < path.length() && (path.charAt(start) == '/' || path.charAt(start) == '\\')) {
+            start++;
+        }
+        return path.substring(start);
+    }
+
+    /**
      * 校验文件路径是否可用于“写入”
      *
      * @param filePath 完整文件路径（包含文件名）
@@ -55,10 +70,11 @@ public final class FilePathValidatorUtils {
             throw new IllegalArgumentException("文件路径包含非法字符 \\0");
         }
         Path path = Paths.get(filePath);
-        // 1. 校验文件名
         validateFileName(path.getFileName().toString());
-        // 文件路径不存在时，先创建文件夹
-        Files.createDirectories(path.getParent());
+        Path parent = path.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
     }
 
     private static void validateFileName(String fileName) {

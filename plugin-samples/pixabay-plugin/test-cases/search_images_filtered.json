@@ -1,0 +1,13 @@
+{
+  "name": "搜索特定类型和颜色的图片",
+  "description": "搜索照片类型的红色图片，横向布局",
+  "tool": "search_images",
+  "args": {
+    "query": "flower",
+    "image_type": "photo",
+    "orientation": "horizontal",
+    "colors": "red",
+    "category": "nature",
+    "per_page": 10
+  }
+}

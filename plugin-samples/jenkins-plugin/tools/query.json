@@ -1,0 +1,97 @@
+{
+  "name": "query",
+  "className": "cn.xjbpm.rule.plugin.jenkins.QueryTool",
+  "description": "只读查询 Jenkins（支持多实例，用 instance 指定）。action：jobs（Job/文件夹/视图列表）、job_detail（详情与参数定义；Git Parameter 会返回动态分支/标签列表）、builds（最近构建）、build_detail（结果/触发人/变更集/Pipeline 阶段）、console（控制台日志落盘，返回 logId 与尾部摘要）、log_search（按 logId 检索）、log_page（按 logId 翻页）、queue（队列项状态）、nodes（代理节点）、test_report（JUnit 失败用例）。console 不会内联全文：必须再用 log_search 定位或 log_page 翻页，否则不要声称看过完整日志。省略 buildNumber 时取最新构建（可能仍在构建中）。触发构建用 plugin_jenkins_trigger，先查 job_detail 并征得用户同意。",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["jobs", "job_detail", "builds", "build_detail", "console", "log_search", "log_page", "queue", "nodes", "test_report"],
+      "description": "要执行的操作"
+    },
+    "instance": {
+      "type": "string",
+      "description": "Jenkins 实例名称（插件配置 instances 中的第一列）；只有一个实例时可省略"
+    },
+    "folder": {
+      "type": "string",
+      "description": "jobs：要展开的文件夹 fullName，如 team/backend；省略表示根目录"
+    },
+    "view": {
+      "type": "string",
+      "description": "jobs：按视图名称列出 Job，与 folder 二选一"
+    },
+    "keyword": {
+      "type": "string",
+      "description": "jobs：按名称/fullName 模糊过滤；log_search：必填，检索串（不区分大小写）"
+    },
+    "job": {
+      "type": "string",
+      "description": "Job 的 fullName，如 team/backend/app；也接受单层名称。不要传 URL"
+    },
+    "buildNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "构建号；省略时取最新构建（含进行中）"
+    },
+    "startOffset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "console：从指定字节偏移开始读取控制台日志；省略时取日志尾部"
+    },
+    "logId": {
+      "type": "string",
+      "description": "console 返回的日志文件 ID；log_search / log_page 必填"
+    },
+    "startLine": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "log_page 起始行号（从 1 开始）"
+    },
+    "lineCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 200,
+      "description": "log_page 本次返回的最大行数"
+    },
+    "contextLines": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 2,
+      "description": "log_search 每个命中行的上下文行数"
+    },
+    "maxMatches": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "log_search 最多返回的命中数"
+    },
+    "maxFailures": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20,
+      "description": "test_report 最多返回的失败用例数"
+    },
+    "queueId": {
+      "type": "string",
+      "description": "queue：队列项 ID（触发构建返回的 queueId）；省略时按 job 列出排队项"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "jobs/builds/nodes 返回条数上限"
+    },
+    "includeStages": {
+      "type": "boolean",
+      "default": true,
+      "description": "build_detail 是否读取 Pipeline 阶段（wfapi）；非 Pipeline Job 会自动跳过"
+    }
+  },
+  "required": ["action"]
+}
